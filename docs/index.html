@@ -307,7 +307,7 @@ function renderHero(){
  e.innerHTML='<div class="hero"><div><div class="meta">'+esc(d.name||'D-Day')+' · '+esc(d.date)+'</div><div class="big">'+dday(d.date)+'</div></div><div class="hr"><b>'+(t?Math.round(a/t*100):0)+'%</b><div class="meta">전체 진행</div><button class="sm" data-act="ddedit" style="margin-top:6px">수정</button></div></div>';
 }
 function md(d){var t=pd(d);return(t.getMonth()+1)+'/'+t.getDate()}
-function mdw(d){var t=pd(d),y=t.getFullYear()!==new Date().getFullYear()?t.getFullYear()+'. ':'';return y+(t.getMonth()+1)+'/'+t.getDate()+'('+DN[t.getDay()]+')'}
+function mdw(d){var t=pd(d);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+'('+DN[t.getDay()]+')'}
 function cycOf(p,r){if(p.method!=='x16')return 0;if(p.cyc==='shift')return r<=5?1:Math.floor((r-6)/4)+2;return Math.floor((r-1)/4)+1}
 function span(p,ix){var a=p.s[ix[0]].d,b=a;ix.forEach(function(i){var d=p.s[i].d;if(d<a)a=d;if(d>b)b=d});return a===b?md(a):md(a)+'~'+md(b)}
 function roundsHtml(p){
