@@ -314,8 +314,9 @@ function step(){
  if(S.st!=='free'||S.party>0)return;
  if(S.wait>0){S.wait--;S.f=0;return}
  const dx=S.tx-S.x,dy=S.ty-S.y;
- if(!dx&&!dy){S.tx=WALK[0]+Math.floor(Math.random()*(WALK[2]-WALK[0]-12));S.ty=WALK[1]+Math.floor(Math.random()*(WALK[3]-WALK[1]-16));S.wait=8+Math.floor(Math.random()*20);return}
- if(Math.abs(dx)>Math.abs(dy)){S.x+=Math.sign(dx);S.dir=dx>0?'right':'left'}else{S.y+=Math.sign(dy);S.dir=dy>0?'down':'up'}
+ if(!dx&&!dy){S.tx=WALK[0]+Math.floor(Math.random()*(WALK[2]-WALK[0]-12));S.ty=WALK[1]+Math.floor(Math.random()*(WALK[3]-WALK[1]-16));S.ax=Math.random()<.5?'x':'y';S.wait=8+Math.floor(Math.random()*20);return}
+ // 대각선으로 갈 땐 한 방향을 끝까지 걷고 꺾음(번갈아 걸으면 몸이 좌우·앞뒤로 계속 돌아가 보임)
+ if(dx&&(S.ax==='x'||!dy)){S.x+=Math.sign(dx);S.dir=dx>0?'right':'left'}else{S.y+=Math.sign(dy);S.dir=dy>0?'down':'up'}
  S.f=((S.t>>1)%2)+1;
 }
 
