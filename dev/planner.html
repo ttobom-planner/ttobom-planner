@@ -42,7 +42,7 @@ button.sm{min-height:34px;padding:5px 10px;font-size:13px}
 .ftop{display:flex;justify-content:flex-end;margin:2px 0 4px}
 .del{color:#d9534f}
 .tabs,.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--fill);padding:3px;border-radius:12px}
-.tabs button{flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px}.seg button{flex:1 1 30%}
+.tabs button{flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px}.seg button{flex:1 1 40%}
 .tabs button,.seg button{background:transparent;min-height:36px;border-radius:9px;color:var(--sub)}
 .tabs button.on,.seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabs{position:sticky;top:8px;z-index:10;margin-bottom:12px;box-shadow:0 0 0 8px var(--bg)}
@@ -108,6 +108,24 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 .sub{font-size:13px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{border-radius:99px;padding:1px 9px;color:var(--tx);font-size:12px;font-weight:500}
 .add{display:flex;gap:8px;margin-top:10px}.add button{flex:none}
+details.cal>summary{list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;padding:0}
+details.cal>summary::-webkit-details-marker{display:none}
+details.cal>summary::after{content:"›";margin-left:auto;color:var(--sub);font-size:20px;line-height:1;transition:transform .15s}
+details.cal[open]>summary::after{transform:rotate(90deg)}
+.cnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin:12px 0 6px}
+.cnav button{height:36px;min-height:36px;padding:0;font-size:20px;line-height:1}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cgrid .wh{font-size:11px;color:var(--sub);text-align:center;padding:2px 0}
+button.cd{min-height:50px;padding:5px 0 4px;border-radius:9px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+button.cd.out{opacity:.3}
+button.cd.td .n{color:var(--ac);font-weight:700}
+button.cd.sel{background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--ac)}
+button.cd.all .n::after{content:"✓";font-size:10px;color:#5cb985;margin-left:1px}
+.cd .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:32px}
+.cd .dots i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.cd .dots i.o{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+.clg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;color:var(--sub)}
+.clg span{display:inline-flex;align-items:center;gap:4px}.clg i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .dnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 64px;gap:8px;align-items:center}
 .dnav button{height:44px;padding:0;font-size:22px;line-height:1}
 .dnav button:last-child{font-size:14px}
@@ -195,11 +213,16 @@ details.cy[open]{padding-bottom:8px}
 <div class="note" id="pv"></div>
 <label class="f" for="skip">현재 공부한 범위 (선택)</label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 78챕터 중 5챕터까지 했으면 5 입력">
 <label class="f">회독 방식</label>
-<div class="seg"><button data-act="method" data-v="x16">16-8-4-2-1</button><button data-act="method" data-v="simple">단순 회독</button><button data-act="method" data-v="forget">망각곡선</button></div>
+<div class="seg"><button data-act="method" data-v="simple">단순 회독</button><button data-act="method" data-v="forget">망각곡선</button><button data-act="method" data-v="x16">16-8-4-2-1</button><button data-act="method" data-v="custom">직접 설정</button></div>
 <div class="note" id="explain"></div>
 <div id="fCyc"><label class="f">회독 주기</label>
 <label class="opt"><input type="radio" name="cyc" value="shrink"><span><b>주기 축소(8-4-2-1)</b><small>처음부터 8일 → 4일 → 2일 → 1일 순서로 반복</small></span></label>
 <label class="opt"><input type="radio" name="cyc" value="shift"><span><b>2회독부터 주기 축소</b><small>첫 사이클은 16-8-4-2-1, 2사이클부터는 8-4-2-1 반복</small></span></label></div>
+<div id="fCustom"><label class="f">회독마다 정하기</label>
+<div class="seg"><button data-act="unit" data-v="day">걸리는 일 수로</button><button data-act="unit" data-v="per">하루 분량으로</button></div>
+<input id="seq" type="text" autocomplete="off" style="margin-top:8px">
+<label class="f">정한 회독이 다 끝나면</label>
+<div class="seg"><button data-act="rep" data-v="last">마지막 값 반복</button><button data-act="rep" data-v="loop">처음부터 다시</button></div></div>
 <div id="fSimple" class="g2"><div><label class="f" for="days">1회독 일 수</label><input id="days" type="number" inputmode="numeric" min="1" step="1" placeholder="30"></div><div><label class="f" for="rounds">목표 회독 수(선택)</label><input id="rounds" type="number" inputmode="numeric" min="1" step="1" placeholder="비우면 목표일까지"></div></div>
 <div class="g2"><div><label class="f" for="start">시작일</label><input id="start" type="date"></div><div><label class="f" for="target">목표일 <span class="badge" id="dd"></span></label><input id="target" type="date"></div></div>
 <label class="f">회독 진행 요일</label>
@@ -211,6 +234,9 @@ details.cy[open]{padding-bottom:8px}
 </section>
 
 <section id="vDaily" class="hide">
+<details class="card cal" id="cal" data-id="cal"><summary>월별 보기 <span class="meta" id="calSum"></span></summary>
+<div class="cnav"><button data-act="mprev" aria-label="이전 달">‹</button><b id="calT"></b><button data-act="mnext" aria-label="다음 달">›</button></div>
+<div class="cgrid" id="cgrid"></div><div class="clg" id="clg"></div></details>
 <div class="card"><h2>일일 학습 계획</h2>
 <div class="dnav"><button data-act="dprev" aria-label="이전 날">‹</button><input id="sel" type="date"><button data-act="dnext" aria-label="다음 날">›</button><button data-act="tod">오늘</button></div>
 <div class="meta" id="dsum" style="margin-top:8px"></div>
@@ -251,7 +277,7 @@ function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return fmt(d)}
 function dday(t){if(!t)return'';var n=Math.round((pd(t)-pd(today()))/864e5);return n===0?'D-Day':n>0?'D-'+n:'D+'+(-n)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function posInt(v){v=String(v==null?'':v).trim();return /^\d+$/.test(v)&&+v>=1?+v:0}
-var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''}};
+var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',unit:'day',rep:'last',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}};
 function load(){try{localStorage.removeItem('studyPlannerV1')}catch(e){}try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -308,6 +334,9 @@ function skipCount(sc,v){
  var c=sc.list?v:v-sc.a+1;if(c<1)return -1;if(c>=sc.items.length)return -2;return c}
 function skipLabel(sc,c){return sc.list?sc.meta[c-1].t:sc.pre+(sc.a+c-1)+sc.unit}
 function rest1(sc,c){return lab(sc,[c,sc.items.length])}
+/* 직접 설정: '20-10-5'처럼 회독마다 값. unit=day면 걸리는 일 수, per면 하루에 볼 개수 */
+function parseSeq(t){var a=String(t||'').split(/[^0-9]+/).filter(Boolean).map(Number);return a.length&&a.length<=30&&a.every(function(v){return v>0&&v<=3650})?a:null}
+function seqAt(p,r){var L=parseSeq(p.seq)||[30];return L[r<L.length?r:p.rep==='loop'?r%L.length:L.length-1]}
 function build(p){
  var sc=parseStudyScope(p.scope),N=sc.items.length,out=[];if(N<1)return out;
  var days=studyDays(p);if(!days.length)return out;
@@ -325,10 +354,10 @@ function build(p){
    var g=[g0[0]+K,g0[1]+K];out.push({d:days[i],r:0,p:0,l:'학습 · '+lab(sc,g),ok:false,i:g});reviews(g,days[i],days[i])});
   return sortS(out)}
  var D=posInt(p.days)||30;
- function cyc(r){if(p.method==='simple')return D;if(p.cyc==='shift')return r<5?[16,8,4,2,1][r]:[8,4,2,1][(r-5)%4];return[8,4,2,1][r%4]}
+ function cyc(r,n){if(p.method==='simple')return D;if(p.method==='custom'){var v=seqAt(p,r);return p.unit==='per'?Math.ceil(n/v):v}if(p.cyc==='shift')return r<5?[16,8,4,2,1][r]:[8,4,2,1][(r-5)%4];return[8,4,2,1][r%4]}
  var pos=0,r=0,R=p.method==='simple'?posInt(p.rounds):0;
  while(pos<days.length&&r<5000){
-  var n=r===0?M:N,off=r===0?K:0,k=Math.min(cyc(r),n),left=days.length-pos,z=k>left;r++;
+  var n=r===0?M:N,off=r===0?K:0,k=Math.min(cyc(r,n),n),left=days.length-pos,z=k>left;r++;
   if(R&&r>R)break;
   if(z)k=left; // 남은 날이 한 회독보다 적으면, 범위 전체를 남은 날에 압축해서 마지막 회독을 완성
   groups(n,k).forEach(function(g0){var g=[g0[0]+off,g0[1]+off];out.push({d:days[pos++],r:r,p:k,l:lab(sc,g),ok:false,z:z?1:0,i:g})})}
@@ -349,12 +378,21 @@ function genNote(p){ // 생성 결과에서 사용자가 알아야 할 점
  if(R&&last.r<R)n.push('기간이 부족해 목표 '+R+'회독 중 '+last.r+'회독까지만 들어가요.');
  return n}
 
+function customEx(){ // 입력한 값으로 실제 회독 길이를 미리 보여줌
+ var L=parseSeq(S.f.seq),sc=parseStudyScope(S.f.scope),N=sc.items.length,K=N?Math.max(0,skipCount(sc,S.f.skip)):0;
+ if(!L)return S.unit==='per'?'회독마다 하루에 볼 분량을 숫자로 이어서 적어요. 예: 1-2-4 → 1회독은 하루 1개, 2회독은 하루 2개, 3회독은 하루 4개씩. 날짜는 범위에 맞춰 알아서 계산해요.':'회독마다 걸리는 일 수를 숫자로 이어서 적어요. 예: 20-10-5-3 → 1회독 20일, 2회독 10일, 3회독 5일, 4회독 3일.';
+ var p={seq:S.f.seq,unit:S.unit,rep:S.rep},out=[];
+ for(var r=0;r<Math.max(L.length,2)&&r<6;r++){var n=r===0?N-K:N,v=seqAt(p,r),d=N?Math.min(S.unit==='per'?Math.ceil(n/v):v,n):0;out.push((r+1)+'회독 '+(S.unit==='per'?'하루 '+v+'개'+(N?'('+d+'일)':''):(N?d:v)+'일'))}
+ var tail=S.rep==='loop'?'그 뒤로 처음부터 다시 반복':'그 뒤로 '+(S.unit==='per'?'하루 '+L[L.length-1]+'개':L[L.length-1]+'일')+'씩 반복';
+ return out.join(' → ')+', '+tail+'해요.'+(N&&S.unit!=='per'&&L.some(function(v){return v>N})?' 범위('+N+'개)보다 긴 일 수는 하루 1개씩('+N+'일)으로 맞춰요.':'')+' 목표일까지 남은 날이 모자라면 마지막 회독은 남은 날에 압축해요.'}
 var EX={x16:{shrink:'8일 → 4일 → 2일 → 1일 순서로 회독 주기가 줄어듭니다. 목표일까지 이 순서를 반복하고, 선택한 요일에만 배정합니다.',shift:'첫 사이클은 16 → 8 → 4 → 2 → 1일(1~5회독)로 진행합니다. 2사이클부터는 8 → 4 → 2 → 1일만 목표일까지 반복합니다.'},simple:'전체 분량을 입력한 일 수로 나눠 1회독을 만들고, 목표일(또는 목표 회독 수)까지 반복합니다.',forget:'분량을 최대 30일에 나눠 학습한 뒤, 1·3·7·14·30일 뒤에 복습합니다. 목표일까지 선택한 요일에 자동 배정됩니다.'};
 function renderForm(){
  var bs=document.querySelectorAll('[data-act="method"]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-v')===S.method);
  var rs=document.getElementsByName('cyc');for(i=0;i<rs.length;i++)rs[i].checked=rs[i].value===S.cyc;
- $('#fCyc').classList.toggle('hide',S.method!=='x16');$('#fSimple').classList.toggle('hide',S.method!=='simple');
- $('#explain').textContent=S.method==='x16'?EX.x16[S.cyc]:EX[S.method];
+ $('#fCyc').classList.toggle('hide',S.method!=='x16');$('#fSimple').classList.toggle('hide',S.method!=='simple');$('#fCustom').classList.toggle('hide',S.method!=='custom');
+ $('#explain').textContent=S.method==='x16'?EX.x16[S.cyc]:S.method==='custom'?customEx():EX[S.method];
+ [].forEach.call(document.querySelectorAll('[data-act="unit"],[data-act="rep"]'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===(b.getAttribute('data-act')==='unit'?S.unit:S.rep))});
+ $('#seq').placeholder=S.unit==='per'?'예: 1-2-4 (1회독 하루 1개, 2회독 하루 2개…)':'예: 20-10-5-3 (1회독 20일, 2회독 10일…)';
  var h='';ORD.forEach(function(n){h+='<button data-act="wd" data-v="'+n+'" class="'+(S.wd.indexOf(n)>=0?'on':'')+'">'+DN[n]+'</button>'});$('#wd').innerHTML=h;
  var w=S.wd.slice().sort().join();$('#pAll').classList.toggle('on',S.wd.length===7);$('#pWk').classList.toggle('on',w==='1,2,3,4,5');
  $('#dd').textContent=S.f.target?dday(S.f.target):'';
@@ -417,7 +455,7 @@ function renderProg(){window._rt=Date.now();renderHero();
    +(sc.list&&sc.desc.length>1?'<details class="scd" data-id="'+id+'sc"'+(S.open[p.id+'sc']?' open':'')+'><summary>범위 자세히</summary><div class="chips">'+sc.desc.map(function(d){return'<span>'+esc(d)+'</span>'}).join('')+'</div></details>':'')+'</dd>'
    +(K>0?'<dt>진도</dt><dd>'+esc(skipLabel(sc,K))+'까지 공부하고 시작</dd>':'')
    +'<dt>기간</dt><dd>'+mdw(p.start)+' → '+mdw(p.target)+' · '+dday(p.target)+'</dd>'
-   +'<dt>방식</dt><dd>'+({x16:p.cyc==='shift'?'16-8-4-2-1 (2회독부터 축소)':'8-4-2-1',simple:'단순 회독 · '+p.days+'일에 1회독',forget:'망각곡선'})[p.method]+'</dd></dl>'
+   +'<dt>방식</dt><dd>'+({x16:p.cyc==='shift'?'16-8-4-2-1 (2회독부터 축소)':'8-4-2-1',simple:'단순 회독 · '+p.days+'일에 1회독',forget:'망각곡선',custom:'직접 설정 · '+(p.unit==='per'?'하루 '+String(p.seq).split('-').join('→')+'개':String(p.seq).split('-').join('→')+'일')+(p.rep==='loop'?' (처음부터 반복)':'')})[p.method]+'</dd></dl>'
    +'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="meta">'+dn+' / '+t+' 완료 ('+pc+'%)</div>'
    +'<details data-id="'+id+'"'+(S.open[p.id]?' open':'')+'><summary>전체 회독 일정</summary>'+roundsHtml(p)+'</details></div>'});
  $('#prog').innerHTML=h;
@@ -430,7 +468,24 @@ function dh(p,x){
  chip=fg?(x.r===0?'학습':'복습 +'+ST[x.r]+'일'):x.r+'회독',
  rest=(fg?'망각곡선':x.p+'일 주기 · '+(grp.indexOf(x)+1)+'/'+grp.length+'일차')+' · 계획 '+Math.round(p.s.filter(function(y){return y.ok}).length/p.s.length*100)+'%';
  return '<div><b>'+esc(p.name)+'</b> · <span class="rg">'+esc(rg)+'</span></div><div class="sub"><span class="chip" style="background:var(--c'+k+')">'+chip+'</span><span>'+rest+'</span></div>'}
-function renderDaily(){
+function renderCal(){ // 월별 보기: 날짜마다 계획 색 점(채움=끝냄, 빈 원=남음), 누르면 그날로
+ var cm=S.cm||S.sel.slice(0,7),y=+cm.slice(0,4),m=+cm.slice(5,7),first=new Date(y,m-1,1),td=today();
+ var st=addD(fmt(first),-((first.getDay()+6)%7)),last=fmt(new Date(y,m,0)),en=addD(last,6-((pd(last).getDay()+6)%7));
+ var by={},tot=0,dn=0,per={};
+ function put(d,key,col,ok){if(d<st||d>en)return;var a=by[d]||(by[d]={});var o=a[key]||(a[key]={c:col,n:0,k:0});o.n++;if(ok)o.k++;if(d.slice(0,7)===cm){tot++;if(ok)dn++;per[key]=(per[key]||0)+1}}
+ S.plans.forEach(function(p){var col='var(--k'+((p.c||0)%5)+')';p.s.forEach(function(x){put(x.d,p.id,col,x.ok)})});
+ S.tasks.forEach(function(x){put(x.d,'t','var(--sub)',x.ok)});
+ var h=['월','화','수','목','금','토','일'].map(function(w){return'<div class="wh">'+w+'</div>'}).join('');
+ for(var d=st;d<=en;d=addD(d,1)){
+  var a=by[d]||{},ks=Object.keys(a),all=ks.length&&ks.every(function(k){return a[k].k===a[k].n});
+  var dots=ks.slice(0,6).map(function(k){var o=a[k];return'<i class="'+(o.k===o.n?'':'o')+'" style="color:'+o.c+'"></i>'}).join('');
+  h+='<button class="cd'+(d.slice(0,7)!==cm?' out':'')+(d===td?' td':'')+(d===S.sel?' sel':'')+(all?' all':'')+'" data-act="pick" data-v="'+d+'"><span class="n">'+(+d.slice(8))+'</span><span class="dots">'+dots+'</span></button>'}
+ $('#cgrid').innerHTML=h;$('#calT').textContent=y+'.'+m;
+ $('#calSum').textContent=tot?'· 이번 달 '+dn+' / '+tot:'';
+ var lg=S.plans.filter(function(p){return per[p.id]}).map(function(p){return'<span><i style="color:var(--k'+((p.c||0)%5)+')"></i>'+esc(p.name)+' '+per[p.id]+'일</span>'});
+ if(per.t)lg.push('<span><i style="color:var(--sub)"></i>직접 추가 '+per.t+'개</span>');
+ $('#clg').innerHTML=lg.join('')||'<span>이 달에는 일정이 없어요.</span>'}
+function renderDaily(){renderCal();
  $('#sel').value=S.sel;var it=[],dn=0;
  S.plans.forEach(function(p){p.s.forEach(function(x,i){if(x.d===S.sel)it.push({k:'p:'+p.id+':'+i,h:dh(p,x),ok:x.ok})})});
  S.tasks.forEach(function(t){if(t.d===S.sel)it.push({k:'t:'+t.id,h:'<div class="rg">'+esc(t.text)+'</div>',ok:t.ok,x:'<button class="sm" data-act="dt" data-id="'+esc(t.id)+'">삭제</button>'})});
@@ -476,8 +531,8 @@ function msg(id,t){var e=$(id);e.textContent=t;e.classList.remove('hide')}
 function setOk(k,v){var a=k.split(':');
  if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
  else S.tasks.forEach(function(t){if(String(t.id)===a[1])t.ok=v})}
-function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
-function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''}}
+function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
+function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}}
 function editPlan(){if(!S.edit)return null;for(var i=0;i<S.plans.length;i++)if(S.plans[i].id===S.edit)return S.plans[i];S.edit='';return null}
 function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같은 회독에서 다 끝낸 범위면 완료로 둠. 범위 자체가 바뀌면 -1
  if(parseStudyScope(o.scope).items.join('\n')!==parseStudyScope(n.scope).items.join('\n'))return o.s.some(function(x){return x.ok})?-1:0;
@@ -487,7 +542,7 @@ function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같�
 function startEdit(id,copy){var p=null;S.plans.forEach(function(q){if(q.id===id)p=q});if(!p)return;
  // copy: 같은 설정으로 새 계획 칸을 채움(시작일은 오늘, 기록은 안 가져옴)
  S.edit=copy?'':id;S.f={name:(p.name||'')+(copy?' (복사)':''),scope:p.scope||'',skip:copy?'':p.skip||'',start:copy?'':p.start||'',days:String(p.days||'30'),rounds:p.rounds||'',target:p.target||''};
- S.method=p.method;S.cyc=p.cyc||'shrink';S.wd=(p.wd||[1,2,3,4,5,6,0]).slice();syncFields();syncStart();$('#msg').classList.add('hide');
+ S.method=p.method;S.cyc=p.cyc||'shrink';S.unit=p.unit||'day';S.rep=p.rep||'last';S.f.seq=p.seq||'';S.wd=(p.wd||[1,2,3,4,5,6,0]).slice();syncFields();syncStart();$('#msg').classList.add('hide');
  $('#np').open=true;S.open.newplan=true;setTimeout(function(){$('#np').scrollIntoView({behavior:'smooth',block:'start'})},50)}
 function generate(){
  syncStart();var f=S.f,sc=parseStudyScope(f.scope),t=f.start||today();
@@ -497,10 +552,11 @@ function generate(){
  if(f.target>addD(t,MAX_DAYS-1))return msg('#msg','시작일부터 10년 이내로 목표일을 정해 주세요.');
  if(!S.wd.length)return msg('#msg','진행 요일을 하나 이상 선택해 주세요.');
  var K=skipCount(sc,f.skip);if(K===-1)return msg('#msg','현재 공부한 범위는 공부 범위 안의 숫자로 입력해 주세요.');if(K===-2)return msg('#msg','현재 공부한 범위가 전체예요. 처음부터 회독하려면 비워 주세요.');
+ if(S.method==='custom'&&!parseSeq(f.seq))return msg('#msg','회독마다 값을 숫자로 입력해 주세요. 예: 20-10-5');
  if(S.method==='simple'){
   if(!posInt(f.days))return msg('#msg','1회독 일 수는 1 이상의 정수로 입력해 주세요.');
   if(String(f.rounds).trim()&&!posInt(f.rounds))return msg('#msg','목표 회독 수는 비우거나 1 이상의 정수로 입력해 주세요.')}
- var ep=editPlan(),n0=0,p={c:ep?ep.c:S.plans.length%5,id:ep?ep.id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
+ var ep=editPlan(),n0=0,p={c:ep?ep.c:S.plans.length%5,id:ep?ep.id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,seq:S.method==='custom'?(parseSeq(f.seq)||[]).join('-'):'',unit:S.unit,rep:S.rep,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
  p.s=build(p);if(!p.s.length)return msg('#msg','목표일까지 선택한 요일이 하루도 없습니다.');
  if(t<today())n0=p.s.filter(function(x){return x.d<today()}).length;
  if(ep){var kept=keepOk(ep,p);S.plans[S.plans.indexOf(ep)]=p;S.edit='';S.f=blankF();syncFields();syncStart();
@@ -519,6 +575,8 @@ document.addEventListener('click',function(e){
  if(a==='theme'){var cur=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');S.theme=cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',S.theme)}
  else if(a==='tab'){S.tab=v;syncStart()}
  else if(a==='method'){S.method=v}
+ else if(a==='unit'){S.unit=v}
+ else if(a==='rep'){S.rep=v}
  else if(a==='wd'){var n=+v,i=S.wd.indexOf(n);if(i>=0)S.wd.splice(i,1);else S.wd.push(n)}
  else if(a==='pre'){S.wd=v==='all'?[1,2,3,4,5,6,0]:[1,2,3,4,5]}
  else if(a==='gen'){generate()}
@@ -529,9 +587,11 @@ document.addEventListener('click',function(e){
  else if(a==='ddsave'){S.dd={name:$('#ddn').value.trim(),date:$('#ddd').value};S.ddEdit=false}
  else if(a==='up'||a==='dn'){var j=S.plans.map(function(p){return p.id}).indexOf(id),q=a==='up'?j-1:j+1;if(j>=0&&q>=0&&q<S.plans.length){var tmp=S.plans[j];S.plans[j]=S.plans[q];S.plans[q]=tmp}}
  else if(a==='col'){S.plans.forEach(function(p){if(p.id===id)p.c=((p.c||0)+1)%5})}
- else if(a==='dprev'){S.sel=addD(S.sel,-1)}
- else if(a==='dnext'){S.sel=addD(S.sel,1)}
- else if(a==='tod'){S.sel=today()}
+ else if(a==='dprev'){S.sel=addD(S.sel,-1);S.cm=''}
+ else if(a==='dnext'){S.sel=addD(S.sel,1);S.cm=''}
+ else if(a==='tod'){S.sel=today();S.cm=''}
+ else if(a==='pick'){S.sel=v;S.cm=v.slice(0,7)}
+ else if(a==='mprev'||a==='mnext'){var cm=S.cm||S.sel.slice(0,7),yy=+cm.slice(0,4),mm=+cm.slice(5,7)+(a==='mnext'?1:-1);if(mm<1){mm=12;yy--}if(mm>12){mm=1;yy++}S.cm=yy+'-'+(mm<10?'0':'')+mm}
  else if(a==='addt'){var t=$('#tx').value.trim();if(t){S.tasks.push({id:Date.now(),d:S.sel,text:t,ok:false});$('#tx').value=''}}
  else if(a==='dt'){S.tasks=S.tasks.filter(function(t){return String(t.id)!==id})}
  else if(a==='carry'){carry()}
@@ -545,14 +605,14 @@ document.addEventListener('change',function(e){
  var t=e.target;
  if(t.getAttribute&&t.getAttribute('data-k')){setOk(t.getAttribute('data-k'),t.checked);render()}
  else if(t.name==='cyc'){S.cyc=t.value;render()}
- else if(t.id==='sel'){S.sel=t.value||today();$('#dmsg').classList.add('hide');render()}
+ else if(t.id==='sel'){S.sel=t.value||today();S.cm='';$('#dmsg').classList.add('hide');render()}
 });
 $('#tx').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-act="addt"]').click()}});
 document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DETAILS'&&d.getAttribute('data-id')&&Date.now()-(window._rt||0)>400){S.open[d.getAttribute('data-id')]=d.open;save()}},true);
-['name','scope','skip','start','days','rounds','target'].forEach(function(k){
+['name','scope','skip','start','days','rounds','target','seq'].forEach(function(k){
  var el=$('#'+k),h=function(){S.f[k]=el.value;renderForm();save()};
  el.addEventListener('input',h);el.addEventListener('change',h)});
-function syncFields(){['name','scope','skip','start','days','rounds','target'].forEach(function(k){$('#'+k).value=S.f[k]||(k==='start'?today():'')})}
+function syncFields(){['name','scope','skip','start','days','rounds','target','seq'].forEach(function(k){$('#'+k).value=S.f[k]||(k==='start'?today():'')})}
 function refresh(){syncStart();renderForm();renderProg();renderDaily();renderRoom()}
 window.addEventListener('focus',refresh);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});

@@ -41,6 +41,7 @@ const methods = [
   ...[1, 3, 7, 30, 50].flatMap(d => ['', '1', '3', '-1', '0'].map(r => ({ method: 'simple', days: String(d), rounds: r }))),
   { method: 'simple', days: '0', rounds: '' }, { method: 'simple', days: '2.5', rounds: '' },
   { method: 'forget' },
+  ...[['20-10-5-3','day'],['3-1','day'],['1','day'],['50','day'],['1-2-4','per'],['2','per'],['100-1','per']].flatMap(([seq,unit]) => ['last','loop'].map(rep => ({ method: 'custom', seq, unit, rep }))),
 ];
 const ex = {};
 for (const m of methods) for (const [wi, wd] of wdSets.entries()) for (const sp of spans) for (const scope of Ns) for (const sk of ['', '1', 'half', 'last']) {
@@ -50,7 +51,7 @@ for (const m of methods) for (const [wi, wd] of wdSets.entries()) for (const sp 
   const K = skip ? +skip : 0;
   const p = Object.assign({ cyc: 'shrink', days: '30', rounds: '' }, m, { scope, skip, start: START, target: addD(START, sp), wd });
   checked++;
-  const key = `${m.method}/${m.cyc || ''}/d${m.days || ''}/r${m.rounds || ''}/wd${wd.join('')}/+${sp}일/N=${scope}/skip${skip}`;
+  const key = `${m.method}/${m.cyc || ''}${m.seq ? '/' + m.seq + m.unit + m.rep : ''}/d${m.days || ''}/r${m.rounds || ''}/wd${wd.join('')}/+${sp}일/N=${scope}/skip${skip}`;
   let s; try { s = build(p); } catch (e) { bad('예외', key + ' ' + e.message); continue; }
   const N = parseStudyScope(scope).items.length;
   const avail = []; for (let d = START; d <= p.target; d = addD(d, 1)) if (wd.includes(pd(d).getDay())) avail.push(d);
