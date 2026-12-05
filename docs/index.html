@@ -296,7 +296,7 @@ function renderForm(){
  else if(K===-1)$('#pv').textContent+='\n현재 공부한 범위는 '+(sc.list?'1~'+(n-1)+' 사이 개수':sc.pre+sc.a+'~'+(sc.b-1)+sc.unit+' 사이 번호')+'로 입력해 주세요.';
  else if(K===-2)$('#pv').textContent+='\n전체를 이미 공부했다면 비워두세요. 1회독부터 전체로 짜요.';
 }
-function syncStart(){var t=today(),nw=new Date();if(!S.f.start)$('#start').value=t;$('#target').min=S.f.start||t;$('#tdt').textContent=nw.getFullYear()+'년 '+(nw.getMonth()+1)+'월 '+nw.getDate()+'일 '+DN[nw.getDay()]+'요일'}
+function syncStart(){var t=today(),nw=new Date();if(!S.f.start)$('#start').value=t;$('#target').min=S.f.start||t;$('#tdt').textContent=mdw(t)}
 function planBadge(p){var c=p.s.filter(function(x){return!x.ok})[0];if(!c)return'완료';if(p.method==='forget')return c.r?'복습 +'+FORGET[c.r-1]+'일':'학습 중';return'지금 '+c.r+'회독 · '+c.p+'일'}
 function renderHero(){
  var e=$('#hero'),d=S.dd||{};
