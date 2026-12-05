@@ -412,7 +412,7 @@ function renderProg(){window._rt=Date.now();renderHero();
   var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%5,id=esc(p.id);
   var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip),scopeSum=sc.list?(sc.desc.length>1?sc.desc.length+'개 묶음 · 총 '+sc.items.length+'개':esc(sc.items[0])):esc(sc.pre+sc.a+'~'+sc.b+sc.unit)+' · '+sc.items.length+'개';
   h+='<div class="card pcard" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+planBadge(p)+'</span></div>'
-   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
+   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
    +'<dl class="pinfo"><dt>범위</dt><dd>'+scopeSum
    +(sc.list&&sc.desc.length>1?'<details class="scd" data-id="'+id+'sc"'+(S.open[p.id+'sc']?' open':'')+'><summary>범위 자세히</summary><div class="chips">'+sc.desc.map(function(d){return'<span>'+esc(d)+'</span>'}).join('')+'</div></details>':'')+'</dd>'
    +(K>0?'<dt>진도</dt><dd>'+esc(skipLabel(sc,K))+'까지 공부하고 시작</dd>':'')
@@ -484,8 +484,9 @@ function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같�
  var done={},c=0;o.s.forEach(function(x){if(x.ok&&x.i)for(var j=x.i[0];j<x.i[1];j++)done[x.r+':'+j]=1});
  n.s.forEach(function(x){if(!x.i||x.i[1]<=x.i[0])return;for(var j=x.i[0];j<x.i[1];j++)if(!done[x.r+':'+j])return;x.ok=true;c++});
  return c}
-function startEdit(id){var p=null;S.plans.forEach(function(q){if(q.id===id)p=q});if(!p)return;
- S.edit=id;S.f={name:p.name||'',scope:p.scope||'',skip:p.skip||'',start:p.start||'',days:String(p.days||'30'),rounds:p.rounds||'',target:p.target||''};
+function startEdit(id,copy){var p=null;S.plans.forEach(function(q){if(q.id===id)p=q});if(!p)return;
+ // copy: 같은 설정으로 새 계획 칸을 채움(시작일은 오늘, 기록은 안 가져옴)
+ S.edit=copy?'':id;S.f={name:(p.name||'')+(copy?' (복사)':''),scope:p.scope||'',skip:copy?'':p.skip||'',start:copy?'':p.start||'',days:String(p.days||'30'),rounds:p.rounds||'',target:p.target||''};
  S.method=p.method;S.cyc=p.cyc||'shrink';S.wd=(p.wd||[1,2,3,4,5,6,0]).slice();syncFields();syncStart();$('#msg').classList.add('hide');
  $('#np').open=true;S.open.newplan=true;setTimeout(function(){$('#np').scrollIntoView({behavior:'smooth',block:'start'})},50)}
 function generate(){
@@ -535,6 +536,7 @@ document.addEventListener('click',function(e){
  else if(a==='dt'){S.tasks=S.tasks.filter(function(t){return String(t.id)!==id})}
  else if(a==='carry'){carry()}
  else if(a==='edit'){startEdit(id)}
+ else if(a==='copy'){startEdit(id,true);msg('#msg','\''+(S.f.name.replace(/ \(복사\)$/,''))+'\' 설정을 불러왔어요. 이름이나 범위를 바꾸고 계획 생성을 누르세요.')}
  else if(a==='fclear'){S.edit='';S.f=blankF();syncFields();syncStart();$('#msg').classList.add('hide')}
  if(a==='tab'||a==='dprev'||a==='dnext'||a==='tod')$('#dmsg').classList.add('hide');
  render();
