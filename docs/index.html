@@ -216,7 +216,7 @@ details.cy[open]{padding-bottom:8px}
 <label class="f" for="skip">현재 공부한 범위 (선택)</label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 78챕터 중 5챕터까지 했으면 5 입력">
 <label class="f">회독 방식</label>
 <div class="seg"><button data-act="method" data-v="simple">단순 회독</button><button data-act="method" data-v="forget">망각곡선</button><button data-act="method" data-v="x16">16-8-4-2-1</button><button data-act="method" data-v="custom">직접 설정</button></div>
-<div class="note" id="explain"></div>
+<div class="note" id="explain" style="white-space:pre-line"></div>
 <div id="fCyc"><label class="f">회독 주기</label>
 <label class="opt"><input type="radio" name="cyc" value="shrink"><span><b>주기 축소(8-4-2-1)</b><small>처음부터 8일 → 4일 → 2일 → 1일 순서로 반복</small></span></label>
 <label class="opt"><input type="radio" name="cyc" value="shift"><span><b>2회독부터 주기 축소</b><small>첫 사이클은 16-8-4-2-1, 2사이클부터는 8-4-2-1 반복</small></span></label></div>
@@ -380,13 +380,18 @@ function genNote(p){ // 생성 결과에서 사용자가 알아야 할 점
  if(R&&last.r<R)n.push('기간이 부족해 목표 '+R+'회독 중 '+last.r+'회독까지만 들어가요.');
  return n}
 
-function customEx(){ // 입력한 값으로 실제 회독 길이를 미리 보여줌
- var L=parseSeq(S.f.seq),sc=parseStudyScope(S.f.scope),N=sc.items.length,K=N?Math.max(0,skipCount(sc,S.f.skip)):0;
- if(!L)return S.unit==='per'?'회독마다 하루에 볼 분량을 숫자로 이어서 적어요. 예: 1-2-4 → 1회독은 하루 1개, 2회독은 하루 2개, 3회독은 하루 4개씩. 날짜는 범위에 맞춰 알아서 계산해요.':'회독마다 걸리는 일 수를 숫자로 이어서 적어요. 예: 20-10-5-3 → 1회독 20일, 2회독 10일, 3회독 5일, 4회독 3일.';
- var p={seq:S.f.seq,unit:S.unit,rep:S.rep},out=[];
- for(var r=0;r<Math.max(L.length,2)&&r<6;r++){var n=r===0?N-K:N,v=seqAt(p,r),d=N?Math.min(S.unit==='per'?Math.ceil(n/v):v,n):0;out.push((r+1)+'회독 '+(S.unit==='per'?'하루 '+v+'개'+(N?'('+d+'일)':''):(N?d:v)+'일'))}
- var tail=S.rep==='loop'?'그 뒤로 처음부터 다시 반복':'그 뒤로 '+(S.unit==='per'?'하루 '+L[L.length-1]+'개':L[L.length-1]+'일')+'씩 반복';
- return out.join(' → ')+', '+tail+'해요.'+(N&&S.unit!=='per'&&L.some(function(v){return v>N})?' 범위('+N+'개)보다 긴 일 수는 하루 1개씩('+N+'일)으로 맞춰요.':'')+' 목표일까지 남은 날이 모자라면 마지막 회독은 남은 날에 압축해요.'}
+function customEx(){ // 입력한 값으로 실제 회독 길이를 한 줄씩 미리 보여줌
+ var per=S.unit==='per',L=parseSeq(S.f.seq),sc=parseStudyScope(S.f.scope),N=sc.items.length,K=N?Math.max(0,skipCount(sc,S.f.skip)):0;
+ var how=per?'회독마다 하루에 볼 개수를 원하는 만큼 이어 적어요.\n예: 1-2-4 → 1회독 하루 1개, 2회독 하루 2개, 3회독 하루 4개\n예: 1-1-3 → 두 번은 하루 1개씩, 그다음부터 하루 3개씩'
+  :'회독마다 걸리는 일 수를 원하는 만큼 이어 적어요.\n예: 20-10-5-3 → 1회독 20일, 2회독 10일, 3회독 5일, 4회독 3일\n예: 50-25 → 1회독 50일, 2회독부터 25일씩';
+ if(!L)return how;
+ var p={seq:S.f.seq,unit:S.unit,rep:S.rep},o=['이렇게 짜여요'+(N?' (범위 '+N+'개 기준)':'')];
+ for(var r=0;r<L.length&&r<8;r++){var n=r===0?N-K:N,v=L[r],d=N?Math.min(per?Math.ceil(n/v):v,n):0;
+  o.push('· '+(r+1)+'회독: '+(per?'하루 '+v+'개'+(N?' → '+d+'일':''):(N?d:v)+'일'+(N&&v>n?' (범위가 '+n+'개라 하루 1개씩)':'')))}
+ if(L.length>8)o.push('· …');
+ o.push('· '+(L.length+1)+'회독부터: '+(S.rep==='loop'?'처음 값부터 다시 반복':(per?'하루 '+L[L.length-1]+'개':L[L.length-1]+'일')+'씩 반복'));
+ o.push('목표일까지 날이 모자라면 마지막 회독만 남은 날에 압축해요. 숫자는 몇 개든 이어 적을 수 있어요.');
+ return o.join('\n')}
 var EX={x16:{shrink:'8일 → 4일 → 2일 → 1일 순서로 회독 주기가 줄어듭니다. 목표일까지 이 순서를 반복하고, 선택한 요일에만 배정합니다.',shift:'첫 사이클은 16 → 8 → 4 → 2 → 1일(1~5회독)로 진행합니다. 2사이클부터는 8 → 4 → 2 → 1일만 목표일까지 반복합니다.'},simple:'전체 분량을 입력한 일 수로 나눠 1회독을 만들고, 목표일(또는 목표 회독 수)까지 반복합니다.',forget:'분량을 최대 30일에 나눠 학습한 뒤, 1·3·7·14·30일 뒤에 복습합니다. 목표일까지 선택한 요일에 자동 배정됩니다.'};
 function renderForm(){
  var bs=document.querySelectorAll('[data-act="method"]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-v')===S.method);
