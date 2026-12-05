@@ -1,0 +1,298 @@
+<title>또봄 내 방 시안 3</title>
+<style>
+/* VOICE everyday — 아기자기한 도트 RPG, 다정한 위로
+   IDEA 같은 내 방, 레벨이 오를수록 창밖이 겨울에서 봄으로 (또봄 = 다시 봄)
+   PICTURE 160×120 탑뷰 도트 방, 큰 창 너머 계절 풍경과 이등신 캐릭터
+   COLOUR 플래너와 같은 바탕/글자, 방은 따뜻한 나무색, 창밖은 계절색
+   TYPE 시스템 산스, 대화창은 굵은 흰 글씨
+   LAYOUT 탭(내 방 / 캐릭터 만들기) → 레벨·경험치 / 방(쯔꾸르 대화창 겹침) / 상황·레벨 조절 */
+:root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--sub:#86868b;--line:#e5e5ea;--ac:#5b9bf0;--fill:#f2f2f5;--ok:#5cb985;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--card:#1c1c1e;--tx:#f5f5f7;--sub:#98989f;--line:#2c2c2e;--ac:#5f9cf2;--fill:#2a2a2d;--ok:#62c48d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0c;--card:#1c1c1e;--tx:#f5f5f7;--sub:#98989f;--line:#2c2c2e;--ac:#5f9cf2;--fill:#2a2a2d;--ok:#62c48d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:640px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 40px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0 0 2px}
+h2{font-size:15px;font-weight:600;margin:0 0 10px}
+.meta{font-size:13px;color:var(--sub)}
+.tabs{display:flex;gap:2px;background:var(--fill);padding:3px;border-radius:12px;margin:14px 0 12px}
+.tabs button,.seg button{flex:1;font:inherit;font-size:14px;color:var(--sub);background:transparent;border:0;border-radius:9px;min-height:38px;cursor:pointer}
+.tabs button.on,.seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--fill);padding:3px;border-radius:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.lv{display:flex;align-items:center;gap:10px}
+.lv b{font-size:17px;white-space:nowrap}.lv .t{font-size:13px;color:var(--sub);white-space:nowrap}
+.exp{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:10px}
+.exp i{background:var(--fill);border-radius:2px}.exp i.on{background:var(--ok)}
+.room{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;border:3px solid #2b2230;background:#15131a;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#cv{aspect-ratio:4/3}
+/* 쯔꾸르 대화창 */
+.dlg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(22,26,64,.9);color:#fff;border:3px solid #fff;outline:2px solid #1a1a2e;border-radius:6px;padding:12px 14px 14px;min-height:76px;font-weight:600;font-size:15px;line-height:1.5;text-shadow:1px 1px 0 #000;white-space:pre-line}
+.dlg[hidden]{display:none}
+.dlg .nm{position:absolute;left:10px;top:-17px;background:rgba(22,26,64,.95);border:3px solid #fff;outline:2px solid #1a1a2e;border-radius:4px;padding:0 9px;font-size:13px;line-height:24px}
+.dlg .nx{position:absolute;right:10px;bottom:5px;font-size:12px;animation:bl .8s steps(2) infinite}
+.dlg .nx[hidden]{display:none}
+.dlg .gold{color:#ffd86b}
+@keyframes bl{50%{opacity:0}}
+@media (max-width:400px){.dlg{font-size:14px;padding:10px 12px 12px;min-height:66px}}
+label.f{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:14px 0 4px}
+label.f b{color:var(--tx);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
+.steps div{font-size:11px;text-align:center;color:var(--sub);background:var(--fill);border-radius:8px;padding:6px 2px;line-height:1.3}
+.steps div.on{background:var(--ac);color:#fff;font-weight:600}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.items span{font-size:12px;background:var(--fill);border-radius:99px;padding:2px 10px}
+.items span.off{opacity:.4}
+.mk{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:420px){.mk{grid-template-columns:104px minmax(0,1fr)}}
+.pv{background:linear-gradient(#cfe6ff,#eaf4ff);border:3px solid #2b2230;border-radius:12px;padding:6px}
+#pc{aspect-ratio:3/4}
+.pv .dirs{display:flex;justify-content:center;gap:4px;margin-top:6px}
+.pv .dirs button{font:inherit;font-size:12px;border:0;background:rgba(255,255,255,.7);color:#2b2230;border-radius:6px;padding:3px 7px;cursor:pointer}
+.opt h3{font-size:13px;font-weight:500;color:var(--sub);margin:0 0 6px}
+.opt+.opt{margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:13px;color:var(--tx);background:var(--fill);border:2px solid transparent;border-radius:99px;padding:5px 11px;cursor:pointer}
+.chips button.on{border-color:var(--ac);font-weight:600}
+.sw{width:30px;height:30px;padding:0!important;border-radius:50%!important}
+.sw.on{box-shadow:0 0 0 2px var(--card) inset}
+input[type=text]{font:inherit;font-size:16px;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+.hide{display:none}
+ul.rule{font-size:13px;color:var(--sub);margin:12px 0 0;padding-left:18px}
+</style>
+<main>
+<h1>또봄 · 내 방 시안 3</h1>
+<div class="meta">같은 내 방에서, 레벨이 오를수록 겨울이 봄이 돼요. 방을 누르면 말을 걸어요.</div>
+<div class="tabs"><button data-tab="room" class="on">내 방</button><button data-tab="make">캐릭터 만들기</button></div>
+
+<section id="tRoom">
+ <div class="lv"><b id="lvN"></b><span class="t" id="lvT"></span><div class="exp" id="exp"></div></div>
+ <div class="room" id="room" role="img" aria-label="도트로 그린 내 방"><canvas id="cv" width="160" height="120"></canvas>
+  <div class="dlg" id="dlg" hidden><span class="nm" id="dNm"></span><span id="dTx"></span><span class="nx" id="dNx" hidden>▼</span></div></div>
+ <div class="card"><h2>지금 상황 <span class="meta">(실제 앱에서는 기록으로 자동)</span></h2>
+  <div class="seg" id="st"></div>
+  <label class="f" for="lvR">레벨 <b id="lvV"></b></label><input id="lvR" type="range" min="1" max="5" step="1" value="1">
+  <div class="steps" id="steps"></div>
+  <div class="items" id="items"></div>
+  <ul class="rule"><li>레벨을 올려보면 쯔꾸르식 대화창으로 레벨업을 알려줘요. 대화창을 누르면 넘어가요.</li><li>실제 앱에서는 계절 사이사이 레벨에도 소품이 하나씩 생겨요.</li><li>경험치(안): 체크 1개 +10, 하루 다 끝내면 +30, 회독 하나 완료 +100</li></ul>
+ </div>
+</section>
+
+<section id="tMake" class="hide">
+ <div class="card"><div class="mk">
+  <div class="pv"><canvas id="pc" width="18" height="24"></canvas><div class="dirs"><button data-d="down">앞</button><button data-d="left">옆</button><button data-d="up">뒤</button></div></div>
+  <div>
+   <div class="opt"><h3>이름</h3><input type="text" id="nm" maxlength="8" value="또봄이"></div>
+   <div class="opt"><h3>머리 모양</h3><div class="chips" id="oHair"></div></div>
+   <div class="opt"><h3>머리색</h3><div class="chips" id="oHc"></div></div>
+  </div></div>
+  <div class="opt" style="margin-top:14px"><h3>피부</h3><div class="chips" id="oSkin"></div></div>
+  <div class="opt"><h3>옷</h3><div class="chips" id="oCloth"></div></div>
+  <div class="opt"><h3>소품</h3><div class="chips" id="oAcc"></div></div>
+ </div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d'),pc=$('pc'),pg=pc.getContext('2d');
+let G=g;
+const P=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(x,y,w,h)};
+function spr(rows,x,y,pal,flip){rows.forEach((r,j)=>{if(!r)return;const n=r.length;for(let i=0;i<n;i++){const c=pal[r[i]];if(c)P(flip?x+11-i:x+i,y+j,1,1,c)}})}
+
+/* ---------- 캐릭터 ---------- */
+const HAIRS=[['short','숏컷'],['bob','단발'],['pony','묶음머리'],['twin','양갈래'],['curly','뽀글']];
+const HC=[['#3b2a20','#24170f','흑갈'],['#8a5530','#64391c','갈색'],['#f0c75e','#c99a3a','금발'],['#f29bb5','#cf7392','핑크'],['#7fd1c1','#4ea594','민트'],['#9aa3b5','#6f788a','은발']];
+const SKIN=[['#fde3cc','#f0c2a2'],['#f6c9a4','#e0a882'],['#d9a07a','#b67d58'],['#a8724f','#875536']];
+const CLOTH=[['#5b9bf0','#3f7fd6','파랑 후드'],['#e76f6f','#c55252','빨강 후드'],['#f2c14e','#d39f2c','노랑 맨투맨'],['#5cb985','#3f9a6b','초록 니트'],['#9b7ad8','#7a59bd','보라 후드'],['#9aa0aa','#767c86','회색 츄리닝']];
+const ACC=[['none','없음'],['glasses','안경'],['band','합격 머리띠'],['cap','모자'],['ribbon','리본']];
+let C={hair:'bob',hc:0,skin:1,cloth:0,acc:'none',name:'또봄이'};
+try{const s=JSON.parse(localStorage.getItem('ttobomChar'));if(s)C=Object.assign(C,s)}catch(e){}
+const saveC=()=>{try{localStorage.setItem('ttobomChar',JSON.stringify(C))}catch(e){}};
+
+const BODY={
+ down:['','','...SSSSSS...','..SSSSSSSS..','.SSSSSSSSSS.','.SSSSSSSSSS.','.SSESSSSESS.','.SSESSSSESS.','.SBSSSSSSBS.','..SSSSSSSS..','...OOOOOO...','..OOOOOOOO..','.SOOOOOOOOS.','...oOOOOo...'],
+ up:  ['','','...SSSSSS...','..SSSSSSSS..','.SSSSSSSSSS.','.SSSSSSSSSS.','.SSSSSSSSSS.','.SSSSSSSSSS.','.SSSSSSSSSS.','..SSSSSSSS..','...OOOOOO...','..OOOOOOOO..','.SOOOOOOOOS.','...oOOOOo...'],
+ left:['','','...SSSSS....','..SSSSSSS...','.SSSSSSSSS..','.SSSSSSSSS..','.SESSSSSSS..','.SESSSSSSS..','..BSSSSSSS..','...SSSSSS...','....OOOO....','...OOOOOO...','...OOSOOO...','....oOOo....']};
+const LEGS={down:[['...PP..PP...','...FF..FF...'],['...PP..PP...','...FF.......'],['...PP..PP...','.......FF...']],
+ up:[['...PP..PP...','...FF..FF...'],['...PP..PP...','...FF.......'],['...PP..PP...','.......FF...']],
+ left:[['....PPP.....','....FFF.....'],['...PP.PP....','..FF...FF...'],['....PP......','....FFF.....']]};
+const HAIR={
+ short:{down:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','.HHHHHHHHHH.','.HH.HHHH.HH.','.H........H.'],
+  up:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','.HHHHHHHHHH.','.HHHHHHHHHH.','.HHHHHHHHHH.','.HHHHHHHHHH.','.hHHHHHHHHh.','..hhHHHHhh..'],
+  left:['...HHHHH....','..HHHHHHH...','.HHHHHHHHH..','.HHHHHHHHHH.','.H..HHHHHHH.','.....HHHHHH.','......HHHHH.','......hHHHh.','.......hhh..']},
+ bob:{down:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','HHHHHHHHHHHH','HHHHHHHHHHHH','HH........HH','HH........HH','HH........HH','HH........HH','hh........hh'],
+  up:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','HHHHHHHHHHHH','HHHHHHHHHHHH','HHHHHHHHHHHH','HHHHHHHHHHHH','HHHHHHHHHHHH','HHHHHHHHHHHH','hhhhhhhhhhhh'],
+  left:['...HHHHH....','..HHHHHHH...','.HHHHHHHHHH.','HHHHHHHHHHHH','HH.HHHHHHHHH','.....HHHHHHH','.....HHHHHHH','.....HHHHHHH','.....HHHHHHH','.....hhhhhhh']},
+ pony:{down:['...HHHHHH...','..HHHHHHHHH.','.HHHHHHHHHHH','.HHHHHHHHHHH','.HH.HHHH.HHH','.H........HH','...........H','...........H','...........h'],
+  up:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','.HHHHHHHHHH.','.HHHHHHHHHH.','.HHHHHHhHHHH','.HHHHHHHHHH.','.hHHHHHHHHh.','..hhHHHHhh..','.....HH.....','.....HH.....','.....Hh.....','......h.....'],
+  left:['...HHHHH....','..HHHHHHHH..','.HHHHHHHHHHH','.HHHHHHHHHHH','.H..HHHHHHHH','.....HHHHHHH','......HHHHH.','......hHHHhH','.......hhh.H','...........h']},
+ twin:{down:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','HHHHHHHHHHHH','HHH.HHHH.HHH','HH........HH','H..........H','H..........H','H..........H','h..........h','h..........h'],
+  up:['...HHHHHH...','..HHHHHHHH..','.HHHHHHHHHH.','HHHHHHHHHHHH','HHHHHHHHHHHH','HHHHHHHHHHHH','HHHHHHHHHHHH','HhHHHHHHHHhH','H.hhHHHHhh.H','h..........h','h..........h'],
+  left:['...HHHHH....','..HHHHHHH...','.HHHHHHHHHH.','HHHHHHHHHHHH','HH.HHHHHHHHH','.....HHHHHHH','......HHHHHH','......hHHHhH','.......hhh.H','...........h','...........h']},
+ curly:{down:['..HHHHHHHH..','.HHHHHHHHHH.','HHHHHHHHHHHH','HHHhHHHHhHHH','HH.H.HH.H.HH','HH........HH','H..........H','HH........HH','.H........H.'],
+  up:['..HHHHHHHH..','.HHHHHHHHHH.','HHHHHHHHHHHH','HHHhHHHHhHHH','HHHHHHHHHHHH','HHhHHHHHHhHH','HHHHHHHHHHHH','HhHHhHHhHHhH','.HHhHHHHhHH.','..h.h..h.h..'],
+  left:['..HHHHHHH...','.HHHHHHHHHH.','HHHHHHHHHHHH','HHHhHHHHhHHH','HH.HHHHHHHHH','....HHHHHHHH','.....HHhHHHH','.....HHHHHHH','......hHhHh.']}};
+
+function pal(happy){const hc=HC[C.hc],sk=SKIN[C.skin],cl=CLOTH[C.cloth];return{S:sk[0],s:sk[1],E:'#2a2230',B:'#f5a3a3',O:cl[0],o:cl[1],P:'#3d4a66',F:'#2b2b33',H:hc[0],h:hc[1]}}
+// dir: down/up/left/right, f: 0 서있음, 1·2 걷기, mood: '', happy, sleep, tired
+function drawChar(x,y,dir,f,mood,ctx){
+ const old=G;if(ctx)G=ctx;
+ const flip=dir==='right',d=flip?'left':dir,pl=pal(),body=BODY[d].slice(),legs=LEGS[d][f||0];
+ if(f)y-=0; spr(body,x,y,pl,flip);spr(['','','','','','','','','','','','','','',legs[0],legs[1]],x,y,pl,flip);
+ if(d==='down'&&mood){P(x+3,y+6,1,2,pl.S);P(x+8,y+6,1,2,pl.S);
+  if(mood==='happy'){[[2],[7]].forEach(([dx])=>{P(x+dx,y+7,1,1,pl.E);P(x+dx+1,y+6,1,1,pl.E);P(x+dx+2,y+7,1,1,pl.E)});P(x+5,y+9,2,1,'#d0605a')}
+  if(mood==='sleep'){P(x+2,y+7,2,1,pl.E);P(x+8,y+7,2,1,pl.E)}
+  if(mood==='tired'){P(x+3,y+7,1,1,pl.E);P(x+8,y+7,1,1,pl.E);P(x+2,y+8,2,1,'#c9b2d6');P(x+8,y+8,2,1,'#c9b2d6')}}
+ spr(HAIR[C.hair][d],x,y,pl,flip);
+ const a=C.acc;
+ if(a==='glasses'){const GG={G:'#7d6f95'};if(d==='down')spr(['','','','','','..GGG..GGG..','..G.GGGG.G..','..G.G..G.G..','..GGG..GGG..'],x,y,GG);if(d==='left')spr(['','','','','','GGG.........','G.GGGG......','G.G.........','GGG.........'],x,y,GG,flip)}
+ if(a==='band'){P(x+(d==='left'?flip?2:0:0),y+3,d==='left'?10:12,1,'#e0453a');if(d==='down')P(x+5,y+3,2,1,'#fff')}
+ if(a==='cap'){const K={K:'#3d6fd9',k:'#2c55b0'};if(d==='down')spr(['...KKKKKK...','..KKKKKKKK..','.KKKKKKKKKK.','.KKKKKKKKKK.','kkkkkkkkkkkk'],x,y,K);else if(d==='up')spr(['...KKKKKK...','..KKKKKKKK..','.KKKKKKKKKK.','.KKKKKKKKKK.','.kkkkkkkkkk.'],x,y,K);else spr(['...KKKKKK...','..KKKKKKKK..','.KKKKKKKKKK.','.KKKKKKKKKK.','kkkkkkkkkk..'],x,y,K,flip)}
+ if(a==='ribbon'){const R={R:'#ff6f9c',r:'#d94b7a'};if(d==='up')spr(['....R..R....','....RrrR....'],x,y-1,R);else spr(['........R..R','........RrrR'],x,y-1,R,flip)}
+ G=old;
+}
+
+
+/* ---------- 계절 ---------- */
+const SEASONS=[
+ {name:'한겨울',sub:'창밖엔 눈이 펑펑. 난로 켜고 시작해요.',items:['난로','코코아']},
+ {name:'늦겨울',sub:'고드름이 똑똑 녹기 시작했어요.',items:['스탠드','귤 바구니']},
+ {name:'이른 봄',sub:'나무에 꽃눈이 맺혔어요. 창문을 살짝 열었어요.',items:['창가 화분','책장']},
+ {name:'봄',sub:'벚꽃이 피었어요! 꽃잎이 방 안까지 들어와요.',items:['러그','고양이']},
+ {name:'만개',sub:'온 세상이 봄이에요. 이제 시험장에서 봄을 맞이하자!',items:['꽃병','줄 조명','햇살']}];
+const STATES=[['study','공부 중'],['free','쉬는 중'],['done','다 끝냄'],['sleep','밀림']];
+const LINES={study:['오늘 분량 거의 다 했다…','이번 회독은 확실히 빨라졌어','(사각사각)'],free:['잠깐 스트레칭~','창밖 좀 봐야지','뭐 먹지…'],done:['오늘 끝! 나 최고!','내일의 나야, 부탁해','체크 다 했다아!'],sleep:['zzz… 5분만…','(밀린 일정은 내일 가져오면 돼…)','zzz']};
+const SKY={day:[['#b7c6dc','#d3dcea','#e9eef6'],['#c4d3e6','#dbe5f1','#eef3f9'],['#9fd3f5','#c3e5fa','#e6f5ff'],['#8fd0ff','#b9e4ff','#e3f5ff'],['#7cc8ff','#a9dcff','#e3f5ff']],eve:['#ff8a65','#ffb07a','#ffd9a0'],night:['#141a3a','#1e2752','#2b366a']};
+const timeOf=st=>st==='sleep'?'night':st==='done'?'eve':'day';
+const BK=['#5b9bf0','#e58a8a','#5cb985','#e3b93f','#9b7ad8','#f29bb5','#7fd1c1','#d9824f'];
+let S={st:'free',lv:1,rd:6,t:0,x:76,y:70,dir:'down',f:0,tx:76,ty:70,wait:0,party:0};
+const WALK=[50,46,112,100];
+
+function bed(x,y,w,h,bl,wood){P(x,y-3,w,4,wood);P(x,y,w,h,wood);P(x+1,y+1,w-2,h-2,'#fbfbff');P(x+2,y+2,w-4,6,'#eef0f8');P(x+2,y+7,w-4,1,'#d6d9e6');P(x+1,y+10,w-2,h-11,bl);P(x+1,y+10,w-2,2,'rgba(255,255,255,.35)');for(let j=y+14;j<y+h-2;j+=5)for(let i=x+3;i<x+w-2;i+=5)P(i,j,1,1,'rgba(255,255,255,.4)')}
+function desk(x,y,w){P(x,y,w,6,'#a8703f');P(x,y,w,1,'rgba(255,255,255,.25)');P(x,y+6,w,6,'#8a5a32');P(x+1,y+12,2,4,'#8a5a32');P(x+w-3,y+12,2,4,'#8a5a32');P(x+(w>>1)-2,y+8,4,1,'rgba(255,255,255,.4)')}
+function lamp(x,y,glow){P(x,y+5,5,1,'#555');P(x+2,y+1,1,4,'#666');P(x-1,y-2,7,3,'#f2c14e');if(glow){G.fillStyle='rgba(255,220,130,.22)';for(let j=0;j<14;j++){const w=6+j*1.4;G.fillRect(x+2-w/2,y+1+j,w,1)}}}
+function bookOpen(x,y){P(x,y,10,4,'#fff');P(x+5,y,1,4,'#ddd');P(x+1,y+1,3,1,'#bbb');P(x+6,y+1,3,1,'#bbb')}
+function plant(x,y){P(x,y+4,6,4,'#c8693c');P(x,y+4,6,1,'#de8452');spr(['.g.g.','gGgg.','.gGg.'],x,y+1,{g:'#5cb985',G:'#3f9a6b'})}
+function cat(x,y,t){const w=(t>>2)%2;spr(['.o...o..','oOooOo..','oeooeo..','oooooooo','oOoOoooo','oooooooo'],x,y,{o:'#e9a25f',O:'#c97d3c',e:'#5a3a22'});P(x+8,y+3-w,2,1,'#e9a25f');P(x+9,y+2-w,1,1,'#e9a25f')}
+function zz(x,y,t){const z=(t>>1)%10;[[0,0],[4,-4]].forEach(([dx,dy],i)=>{const k=(z+i*5)%10;if(k<8)spr(['###','..#','.#.','###'],x+dx+(k>>1),y+dy-k,{'#':'#fff'})})}
+function spark(cx,cy,t){[[-10,-4],[12,-2],[-7,9],[14,10],[0,-12]].forEach(([dx,dy],i)=>{if(((t>>1)+i)%3===0){P(cx+dx,cy+dy-1,1,3,'#ffd34d');P(cx+dx-1,cy+dy,3,1,'#ffd34d')}})}
+const rnd=(i,s)=>((i*9301+s*49297)%233280)/233280;
+
+// 창밖 풍경: 계절 lv(1~5), 시간 k
+function scene(x,y,w,h,lv,k,t){
+ const sky=k==='day'?SKY.day[lv-1]:SKY[k];
+ for(let j=0;j<h;j++)P(x,y+j,w,1,sky[Math.min(2,Math.floor(j*3/h))]);
+ if(k==='night')[[4,3],[13,6],[w-8,2],[w-18,5],[24,2]].forEach(([a,b],i)=>{if(((t>>2)+i)%4)P(x+a,y+b,1,1,'#fff')});
+ const gy=y+h-5,GR=['#f4f8ff','#a5967a','#a9d48e','#7cc46a','#6dbb5e'][lv-1];
+ P(x,gy,w,5,GR);
+ if(lv===2)[[3,1,6],[16,2,5],[30,1,7],[44,2,4]].forEach(([a,b,l])=>P(x+a,gy+b,l,2,'#eef3fb'));
+ if(lv>=3)for(let i=0;i<w;i+=3)P(x+i,gy-1,1,1,lv===3?'#8cc277':'#5fae55');
+ if(lv===5)for(let i=2;i<w;i+=5)P(x+i,gy+2,1,1,['#ffd34d','#fff','#ff9fbf'][i%3]);
+ // 나무 (오른쪽 큰 나무, 만개 땐 왼쪽에 하나 더)
+ const tree=(tx,sc)=>{P(tx,gy-12*sc,2*sc,12*sc,'#6b4a33');P(tx-4*sc,gy-11*sc,4*sc,1,'#6b4a33');P(tx+2*sc,gy-9*sc,4*sc,1,'#6b4a33');P(tx-6*sc,gy-13*sc,3*sc,1,'#6b4a33');
+  const cx=tx+1,cy=gy-15*sc;
+  if(lv===1){P(tx-6*sc,gy-14*sc,4*sc,1,'#fff');P(tx+2*sc,gy-10*sc,4*sc,1,'#fff');P(tx-1,gy-13*sc,4,1,'#fff')}
+  if(lv===3)for(let i=0;i<12;i++)P(cx-8+Math.floor(rnd(i,1)*17),cy+Math.floor(rnd(i,2)*8),1,1,i%3?'#f6b6c8':'#9ed27f');
+  if(lv>=4){const r=lv===5?9:7;for(let dy=-r;dy<=r;dy++){const hw=Math.floor(Math.sqrt(r*r-dy*dy)*1.3);P(cx-hw,cy+dy,hw*2,1,dy<0?'#ffc4d6':'#f6a6c0')}for(let i=0;i<14;i++)P(cx-8+Math.floor(rnd(i,3)*16),cy-5+Math.floor(rnd(i,4)*10),1,1,'#fff0f5')}};
+ tree(x+w-14,1);if(lv===5)tree(x+9,1);
+ if(lv===1&&k!=='eve')for(let i=0;i<16;i++){const sx=x+Math.floor(rnd(i,5)*w),sy=y+((Math.floor(rnd(i,6)*h)+(t>>1))%h);P(sx+((t>>3)+i)%2,sy,1,1,'#fff')}
+ if(lv>=4)for(let i=0;i<(lv===5?10:5);i++){const px=x+((Math.floor(rnd(i,7)*w)+(t>>1))%w),py=y+((Math.floor(rnd(i,8)*h)+(t>>1))%h);P(px,py,1,1,'#ff9fbf')}
+ if(lv===1){spr(['www','ww.','w..'],x,y,{w:'rgba(255,255,255,.85)'});spr(['www','.ww','..w'],x+w-3,y,{w:'rgba(255,255,255,.85)'})}
+}
+function draw(){
+ G=g;const lv=S.lv,k=timeOf(S.st),t=S.t,night=k==='night';
+ // 벽, 바닥
+ P(0,0,160,32,'#efe3cf');for(let x=3;x<160;x+=6)P(x,3,1,26,'#e2d2b8');P(0,0,160,3,'#d7c3a3');P(0,29,160,3,'#c9ad86');
+ P(0,32,160,88,'#c98f5a');for(let y=32;y<120;y+=6){P(0,y,160,1,'#b57b48');for(let x=((y/6)%2)*11;x<160;x+=22)P(x,y,1,6,'#b57b48')}
+ // 창문 + 커튼
+ const wx=44,wy=4,ww=62,wh=22;P(wx-2,wy-2,ww+4,wh+4,'#fdf8ee');scene(wx,wy,ww,wh,lv,k,t);P(wx+(ww>>1)-1,wy,2,wh,'#fdf8ee');P(wx-3,wy+wh+2,ww+6,2,'#e6d8bf');
+ const sway=lv>=3?((t>>3)%2):0,cur=lv<=2?'#8fa7d6':'#f3b8c8';P(wx-8,wy-3,6,27,cur);P(wx-8,wy-3,6,1,'rgba(0,0,0,.15)');P(wx+ww+2+sway,wy-3,6,27,cur);P(wx-8,wy+10,6,1,'rgba(0,0,0,.12)');P(wx+ww+2+sway,wy+10,6,1,'rgba(0,0,0,.12)');
+ if(lv===2){for(let i=0;i<7;i++){const ix=wx+3+i*7,l=2+(i%3);P(ix,wy-1,1,l,'#dff1ff');if(((t>>1)+i*3)%12===0)P(ix,wy+l+((t>>1)%3),1,1,'#bfe3ff')}}
+ if(lv>=3)plant(wx+3,wy+wh-5);
+ // 책장(벽걸이)
+ if(lv>=3){P(117,6,38,13,'#7a4e2c');P(118,7,36,11,'#4a2f1c');let n=0;for(let i=119;i<152;i+=3){if(n>=S.rd+4)break;const bh=6+((i*7)%3);P(i,17-bh,2,bh,BK[(n++)%8])}P(117,19,38,2,'rgba(0,0,0,.15)')}
+ // 줄 조명
+ if(lv>=5){for(let x=0;x<160;x++)P(x,2+Math.round(Math.sin(x/9)*1.3+1),1,1,'#7a5a3e');['#ff8fa3','#ffd34d','#8fd3ff','#9be3a6'].forEach((c,i)=>{for(let x=4+i*6;x<160;x+=24)P(x,3+Math.round(Math.sin(x/9)*1.3+1),2,2,((t>>2)+x)%3?c:'#bba')})}
+ // 햇살
+ if(lv===5&&k==='day'){G.fillStyle='rgba(255,246,200,.22)';for(let j=0;j<46;j++)G.fillRect(wx+2+j*.5,30+j,ww-6,1)}
+ // 러그
+ if(lv>=4){P(48,62,66,30,'#f3b8c8');P(50,64,62,26,'#fff3f6');for(let i=53;i<110;i+=6)P(i,76,3,2,'#f3b8c8')}
+ // 침대, 책상
+ bed(124,42,30,44,lv<=2?'#6b7fb3':'#f4b6c8','#a8703f');if(lv<=2){P(125,52,28,4,'#8b9ccc');P(125,52,28,1,'rgba(255,255,255,.3)')}
+ desk(6,24,40);
+ if(lv>=2)lamp(10,18,night);
+ if(lv<=2){P(38,20,4,4,'#fff');P(42,21,1,2,'#fff');P(38,20,4,1,'#8a5a32');if(((t>>1)%6)<4){P(39+(t>>2)%2,16-((t>>1)%3),1,1,'rgba(255,255,255,.8)')}}
+ if(lv>=5){P(37,17,5,7,'#cfe6f6');P(37,17,5,1,'#e9f4fb');[[37,13,'#ff9fbf'],[40,12,'#ffd34d'],[39,15,'#fff'],[36,15,'#ff9fbf']].forEach(([a,b,c])=>P(a,b,2,2,c));P(39,14,1,3,'#5cb985')}
+ // 난로 (겨울)
+ if(lv<=2){const fl=(t>>1)%2;spr(['...cccc...','..cooooc..','.coyyyyoc.','cooyWWyooc','coyWWWWyoc','coyWWWWyoc','cooyWWyooc','.coyyyyoc.','..cooooc..','...cccc...','....cc....','....cc....','..cccccc..'],50,40,{c:'#b9bcc4',o:fl?'#ff7a3d':'#ff8f4a',y:'#ffb35c',W:fl?'#ffe08a':'#fff1b8'});G.fillStyle='rgba(255,150,80,'+(fl?.16:.12)+')';G.fillRect(42,36,26,26)}
+ // 귤 → 딸기 바구니
+ if(lv>=2){P(98,98,12,5,'#c9a06a');P(98,98,12,1,'#e2bd86');const fr=lv>=4?'#ff5a6a':'#ff9a2e';[[99,95],[102,94],[105,95],[101,96],[104,96],[107,96]].forEach(([a,b])=>P(a,b,2,2,fr));if(lv>=4)[[100,94],[103,93],[106,94]].forEach(([a,b])=>P(a,b,1,1,'#5cb985'))}
+ if(lv>=4&&S.st!=='sleep')cat(64,96,t);
+ // 캐릭터
+ const sd=S.party>0;
+ if(S.st!=='study'||sd)bookOpen(20,26);
+ if(sd||S.st==='done'){const cx=75,cy=64,j=[0,2,3,2][(t>>1)%4];P(cx+2,cy+16,8,2,'rgba(0,0,0,.2)');drawChar(cx,cy-j,'down',0,'happy');spark(cx+6,cy+4,t)}
+ else if(S.st==='study'){bookOpen(20,26);drawChar(20,30,'up',0,'');P(19,42,10,5,'#8a5a32');P(19,42,10,1,'rgba(255,255,255,.25)');P(31+(t>>1)%2,39,1,3,'#ffd34d')}
+ else if(S.st==='sleep'){drawChar(133,41,'down',0,'sleep');P(126,51,26,34,lv<=2?'#6b7fb3':'#f4b6c8');P(126,51,26,2,'rgba(255,255,255,.4)');zz(145,40,t)}
+ else{P(S.x+2,S.y+15,8,2,'rgba(0,0,0,.18)');drawChar(S.x,S.y,S.dir,S.f,'')}
+ // 방 안으로 날아드는 꽃잎
+ if(lv>=4&&!night)for(let i=0;i<(lv===5?9:4);i++){const px=wx+Math.floor(rnd(i,9)*ww)+((t>>1)+i*7)%60-10,py=28+((t>>1)+i*11)%80;P(px,py,1,1,'#ff9fbf');if(i%2)P(px+1,py,1,1,'#ffc4d6')}
+ if(night){G.fillStyle='rgba(12,16,52,.45)';G.fillRect(0,0,160,120)}
+}
+function step(){
+ if(S.party>0)S.party--;
+ if(S.st!=='free'||S.party>0)return;
+ if(S.wait>0){S.wait--;S.f=0;return}
+ const dx=S.tx-S.x,dy=S.ty-S.y;
+ if(!dx&&!dy){S.tx=WALK[0]+Math.floor(Math.random()*(WALK[2]-WALK[0]-12));S.ty=WALK[1]+Math.floor(Math.random()*(WALK[3]-WALK[1]-16));S.wait=8+Math.floor(Math.random()*20);return}
+ if(Math.abs(dx)>Math.abs(dy)){S.x+=Math.sign(dx);S.dir=dx>0?'right':'left'}else{S.y+=Math.sign(dy);S.dir=dy>0?'down':'up'}
+ S.f=((S.t>>1)%2)+1;
+}
+
+/* ---------- 쯔꾸르 대화창 ---------- */
+let D={on:false,full:'',i:0,timer:0};
+function say(name,html){
+ clearInterval(D.timer);D={on:true,full:html,i:0,timer:0};$('dNm').textContent=name;$('dlg').hidden=false;$('dNx').hidden=true;
+ const plain=html.replace(/<[^>]+>/g,'');
+ D.timer=setInterval(()=>{D.i++;$('dTx').innerHTML=typed(html,D.i);if(D.i>=plain.length){clearInterval(D.timer);$('dNx').hidden=false}},38);
+}
+function typed(html,n){let out='',c=0;for(let i=0;i<html.length&&c<n;i++){if(html[i]==='<'){const j=html.indexOf('>',i);out+=html.slice(i,j+1);i=j;continue}out+=html[i];c++}return out+(out.split('<span').length>out.split('</span>').length?'</span>':'')}
+function tapDlg(){const plain=D.full.replace(/<[^>]+>/g,'');if(D.i<plain.length){clearInterval(D.timer);D.i=plain.length;$('dTx').innerHTML=D.full;$('dNx').hidden=false}else{$('dlg').hidden=true;D.on=false}}
+
+let line=0;
+$('room').addEventListener('click',()=>{if(D.on)return tapDlg();const L=LINES[S.st];say(C.name,L[line++%L.length])});
+
+function ui(){
+ const se=SEASONS[S.lv-1];$('lvN').textContent='Lv.'+S.lv;$('lvT').textContent=se.name;
+ const pct=[0,30,50,70,80,100][S.lv];$('exp').innerHTML=Array.from({length:10},(_,i)=>'<i class="'+(i<pct/10?'on':'')+'"></i>').join('');
+ $('st').innerHTML=STATES.map(([k,n])=>'<button data-s="'+k+'" class="'+(k===S.st?'on':'')+'">'+n+'</button>').join('');
+ $('lvV').textContent='Lv.'+S.lv+' '+se.name;
+ $('steps').innerHTML=SEASONS.map((s,i)=>'<div class="'+(i===S.lv-1?'on':'')+'">Lv.'+(i+1)+'<br>'+s.name+'</div>').join('');
+ $('items').innerHTML=SEASONS.map((s,i)=>s.items.map(n=>'<span class="'+(i<S.lv?'':'off')+'">'+n+'</span>').join('')).join('');
+}
+function setLv(lv){
+ if(lv===S.lv)return;const up=lv>S.lv;S.lv=lv;ui();draw();
+ if(up){S.party=26;const se=SEASONS[lv-1];say('레벨 업!','<span class="gold">Lv.'+lv+' '+se.name+'</span>\n'+se.sub+'\n새로 생긴 것: '+se.items.join(', '))}
+}
+$('st').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.st=b.dataset.s;ui();draw()}});
+$('lvR').addEventListener('input',e=>setLv(+e.target.value));
+
+/* ---------- 캐릭터 만들기 ---------- */
+let pd='down';
+function drawPreview(){G=pg;pg.clearRect(0,0,18,24);P(4,20,10,2,'rgba(0,0,0,.15)');const f=pd==='down'?0:((S.t>>2)%2)+1;drawChar(3,5,pd==='left'?'left':pd,pd==='up'?0:f,'',pg);G=g}
+function chips(id,list,cur,key,swatch,byIdx){$(id).innerHTML=list.map((it,i)=>{const v=swatch||byIdx?i:it[0],on=v===cur;return swatch?'<button class="sw'+(on?' on':'')+'" data-k="'+key+'" data-v="'+i+'" title="'+(it[2]||'')+'" style="background:'+it[0]+(on?';border-color:var(--ac)':'')+'"></button>':'<button class="'+(on?'on':'')+'" data-k="'+key+'" data-v="'+v+'">'+it[1]+'</button>'}).join('')}
+function renderMake(){chips('oHair',HAIRS,C.hair,'hair');chips('oHc',HC,C.hc,'hc',1);chips('oSkin',SKIN,C.skin,'skin',1);chips('oCloth',CLOTH.map(c=>[c[0],c[2]]),C.cloth,'cloth',0,1);chips('oAcc',ACC,C.acc,'acc');
+ $('oCloth').querySelectorAll('button').forEach((b,i)=>{b.innerHTML='<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+CLOTH[i][0]+';margin-right:5px;vertical-align:-1px"></span>'+CLOTH[i][2]});drawPreview()}
+document.querySelector('#tMake').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){pd=b.dataset.d;drawPreview();return}const k=b.dataset.k;if(!k)return;let v=b.dataset.v;if(k==='hc'||k==='skin'||k==='cloth')v=+v;C[k]=v;saveC();renderMake();ui();draw()});
+$('nm').value=C.name;$('nm').addEventListener('input',e=>{C.name=e.target.value.trim()||'또봄이';saveC();ui()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tRoom').classList.toggle('hide',b.dataset.tab!=='room');$('tMake').classList.toggle('hide',b.dataset.tab!=='make');renderMake()});
+
+
+const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ui();renderMake();draw();
+if(!still)setInterval(()=>{S.t++;step();draw();if(!$('tMake').classList.contains('hide')&&pd!=='down')drawPreview()},140);
+}
+</script>
