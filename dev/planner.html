@@ -283,8 +283,10 @@ function dday(t){if(!t)return'';var n=Math.round((pd(t)-pd(today()))/864e5);retu
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function posInt(v){v=String(v==null?'':v).trim();return /^\d+$/.test(v)&&+v>=1?+v:0}
 var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',unit:'day',rep:'last',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}};
-function load(){try{localStorage.removeItem('studyPlannerV1')}catch(e){}try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{localStorage.removeItem('studyPlannerV1')}catch(e){}try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main;S.open={};try{S.open=JSON.parse(sessionStorage.getItem(OKEY))||{}}catch(e){}}
+// 펼침 상태는 앱을 완전히 닫으면 초기화되도록 sessionStorage에만 둔다
+var OKEY='ttobomOpen';
+function save(){try{sessionStorage.setItem(OKEY,JSON.stringify(S.open))}catch(e){}try{var o=S.open;delete S.open;localStorage.setItem(KEY,JSON.stringify(S));S.open=o}catch(e){S.open=o||{}}}
 
 /* ---------- 공부 범위 인식 ----------
  · "78"                       → 1~78
