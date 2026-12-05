@@ -110,11 +110,7 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 .sub{font-size:13px;color:var(--sub);margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{border-radius:99px;padding:1px 9px;color:var(--tx);font-size:12px;font-weight:500}
 .add{display:flex;gap:8px;margin-top:10px}.add button{flex:none}
-details.cal>summary{list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;padding:0}
-details.cal>summary::-webkit-details-marker{display:none}
-details.cal>summary::after{content:"›";margin-left:auto;color:var(--sub);font-size:20px;line-height:1;transition:transform .15s}
-details.cal[open]>summary::after{transform:rotate(90deg)}
-.cnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin:12px 0 6px}
+.cnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;margin:0 0 6px}
 .cnav button{height:36px;min-height:36px;padding:0;font-size:20px;line-height:1}
 .cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .cgrid .wh{font-size:11px;color:var(--sub);text-align:center;padding:2px 0}
@@ -244,9 +240,9 @@ details.cy[open]{padding-bottom:8px}
 </section>
 
 <section id="vDaily" class="hide">
-<details class="card cal" id="cal" data-id="cal"><summary>월별 보기 <span class="meta" id="calSum"></span></summary>
+<div class="card cal" id="cal"><h2>월별 학습 계획 <span class="meta" id="calSum"></span></h2>
 <div class="cnav"><button data-act="mprev" aria-label="이전 달">‹</button><b id="calT"></b><button data-act="mnext" aria-label="다음 달">›</button></div>
-<div class="cgrid" id="cgrid"></div><div class="clg" id="clg"></div></details>
+<div class="cgrid" id="cgrid"></div><div class="clg" id="clg"></div></div>
 <div class="card"><h2>일일 학습 계획</h2>
 <div class="dnav"><button data-act="dprev" aria-label="이전 날">‹</button><input id="sel" type="date"><button data-act="dnext" aria-label="다음 날">›</button><button data-act="tod">오늘</button></div>
 <div class="meta" id="dsum" style="margin-top:8px"></div>
@@ -486,7 +482,7 @@ function dh(p,x){
  chip=fg?(x.r===0?'학습':'복습 +'+ST[x.r]+'일'):x.r+'회독',
  rest=(fg?'망각곡선':x.p+'일 주기 · '+(grp.indexOf(x)+1)+'/'+grp.length+'일차')+' · 계획 '+Math.round(p.s.filter(function(y){return y.ok}).length/p.s.length*100)+'%';
  return '<div><b>'+esc(p.name)+'</b> · <span class="rg">'+esc(rg)+'</span></div><div class="sub"><span class="chip" style="background:var(--c'+k+')">'+chip+'</span><span>'+rest+'</span></div>'}
-function renderCal(){ // 월별 보기: 날짜마다 계획 색 점(채움=끝냄, 빈 원=남음), 누르면 그날로
+function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채움=끝냄, 빈 원=남음), 누르면 그날로
  var cm=S.cm||S.sel.slice(0,7),y=+cm.slice(0,4),m=+cm.slice(5,7),first=new Date(y,m-1,1),td=today();
  var st=addD(fmt(first),-((first.getDay()+6)%7)),last=fmt(new Date(y,m,0)),en=addD(last,6-((pd(last).getDay()+6)%7));
  var by={},tot=0,dn=0,per={};
