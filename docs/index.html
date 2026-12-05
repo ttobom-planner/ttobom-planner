@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>또봄</title>
+<title>또봄 플래너</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="또봄"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,
 main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
 header .meta{margin-top:2px}
-h1{font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0}
+h1{-webkit-user-select:none;user-select:none;font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0}
 h2{font-size:15px;font-weight:600;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
 .meta{font-size:13px;color:var(--sub)}
@@ -109,7 +109,7 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 .dnav button{height:44px;padding:0;font-size:22px;line-height:1}
 .dnav button:last-child{font-size:14px}
 </style></head><body><main>
-<header><div><h1>또봄</h1><div class="meta" id="tdt"></div></div><span style="display:flex;gap:6px"><button class="sm del" id="rstBtn" data-act="reset">초기화</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
+<header><div><h1>또봄 플래너</h1><div class="meta" id="tdt"></div></div><span style="display:flex;gap:6px"><button class="sm del" id="rstBtn" data-act="reset">초기화</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
 <div id="hero"></div><div class="tabs"><button data-act="tab" data-v="plan" id="tPlan">회독 계획 짜기</button><button data-act="tab" data-v="daily" id="tDaily">일일 학습 계획</button></div>
 
 <section id="vPlan">
