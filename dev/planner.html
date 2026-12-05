@@ -116,6 +116,7 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 <label class="f" for="name">계획 이름</label><input id="name" placeholder="예: 행정법 기본서">
 <label class="f" for="scope">공부 범위</label><textarea id="scope" placeholder="예: 78 또는 1~100p 또는 1단원, 2단원 또는 파트1(챕터6), 파트2(챕터5)"></textarea>
 <div class="note" id="pv"></div>
+<label class="f" for="skip">이미 공부한 곳까지 (선택)</label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 78챕터 중 5까지 했으면 5">
 <label class="f">회독 방식</label>
 <div class="seg"><button data-act="method" data-v="x16">16-8-4-2-1</button><button data-act="method" data-v="simple">단순 회독</button><button data-act="method" data-v="forget">망각곡선</button></div>
 <div class="note" id="explain"></div>
@@ -153,7 +154,7 @@ function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return fmt(d)}
 function dday(t){if(!t)return'';var n=Math.round((pd(t)-pd(today()))/864e5);return n===0?'D-Day':n>0?'D-'+n:'D+'+(-n)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function posInt(v){v=String(v==null?'':v).trim();return /^\d+$/.test(v)&&+v>=1?+v:0}
-var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',days:'30',rounds:'',target:''}};
+var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',skip:'',days:'30',rounds:'',target:''}};
 function load(){try{localStorage.removeItem('studyPlannerV1')}catch(e){}try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -203,31 +204,43 @@ function lab(sc,g){
 function groups(N,k){k=Math.min(k,N);var r=[];for(var i=0;i<k;i++){var s=Math.floor(i*N/k),e=Math.floor((i+1)*N/k);if(e>s)r.push([s,e])}return r}
 function studyDays(p){var days=[],d=p.start,n=0;while(d<=p.target&&n++<MAX_DAYS){if(p.wd.indexOf(pd(d).getDay())>=0)days.push(d);d=addD(d,1)}return days}
 var FORGET=[1,3,7,14,30];
+/* 이미 공부한 곳: 숫자 범위면 그 번호까지(1~78 중 5 → 5개), 항목 목록이면 앞에서부터 몇 개.
+   반환: 건너뛸 개수(0=처음부터), -1=범위 밖, -2=전체를 이미 함 */
+function skipCount(sc,v){
+ v=String(v==null?'':v).trim();if(!v)return 0;if(!/^\d+$/.test(v))return -1;v=+v;
+ var c=sc.list?v:v-sc.a+1;if(c<1)return -1;if(c>=sc.items.length)return -2;return c}
+function skipLabel(sc,c){return sc.list?sc.meta[c-1].t:sc.pre+(sc.a+c-1)+sc.unit}
+function rest1(sc,c){return lab(sc,[c,sc.items.length])}
 function build(p){
  var sc=parseStudyScope(p.scope),N=sc.items.length,out=[];if(N<1)return out;
  var days=studyDays(p);if(!days.length)return out;
+ var K=Math.max(0,skipCount(sc,p.skip)),M=N-K; // K: 이미 공부한 개수 → 1회독(첫 학습)은 K번째 다음부터
  if(p.method==='forget'){
-  groups(N,Math.min(30,days.length)).forEach(function(g,i){
-   var L=lab(sc,g),last=days[i];out.push({d:last,r:0,p:0,l:'학습 · '+L,ok:false});
+  function reviews(g,base,first){
+   var L=lab(sc,g),last=first;
    FORGET.forEach(function(o,j){
     // 쉬는 요일이면 다음 진행 요일로 미루고, 앞 복습과 같은 날이 되면 하루 더 뒤로
-    var t=addD(days[i],o);if(t<=last)t=addD(last,1);
+    var t=addD(base,o);if(last&&t<=last)t=addD(last,1);if(t<p.start)t=p.start;
     while(t<=p.target&&p.wd.indexOf(pd(t).getDay())<0)t=addD(t,1);
-    if(t<=p.target){out.push({d:t,r:j+1,p:0,l:'복습 +'+o+'일 · '+L,ok:false});last=t}})});
+    if(t<=p.target){out.push({d:t,r:j+1,p:0,l:'복습 +'+o+'일 · '+L,ok:false,i:g});last=t}})}
+  if(K)reviews([0,K],addD(p.start,-1),''); // 이미 공부한 부분은 어제 학습한 것으로 보고 복습만 배정
+  groups(M,Math.min(30,days.length)).forEach(function(g0,i){
+   var g=[g0[0]+K,g0[1]+K];out.push({d:days[i],r:0,p:0,l:'학습 · '+lab(sc,g),ok:false,i:g});reviews(g,days[i],days[i])});
   return sortS(out)}
  var D=posInt(p.days)||30;
  function cyc(r){if(p.method==='simple')return D;if(p.cyc==='shift')return r<5?[16,8,4,2,1][r]:[8,4,2,1][(r-5)%4];return[8,4,2,1][r%4]}
  var pos=0,r=0,R=p.method==='simple'?posInt(p.rounds):0;
  while(pos<days.length&&r<5000){
-  var k=Math.min(cyc(r),N),left=days.length-pos,z=k>left;r++;
+  var n=r===0?M:N,off=r===0?K:0,k=Math.min(cyc(r),n),left=days.length-pos,z=k>left;r++;
   if(R&&r>R)break;
   if(z)k=left; // 남은 날이 한 회독보다 적으면, 범위 전체를 남은 날에 압축해서 마지막 회독을 완성
-  groups(N,k).forEach(function(g){out.push({d:days[pos++],r:r,p:k,l:lab(sc,g),ok:false,z:z?1:0})})}
+  groups(n,k).forEach(function(g0){var g=[g0[0]+off,g0[1]+off];out.push({d:days[pos++],r:r,p:k,l:lab(sc,g),ok:false,z:z?1:0,i:g})})}
  return out;
 }
 function sortS(a){return a.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0})}
 function genNote(p){ // 생성 결과에서 사용자가 알아야 할 점
- var n=[];
+ var n=[],sc=parseStudyScope(p.scope),K=Math.max(0,skipCount(sc,p.skip));
+ if(K)n.push(p.method==='forget'?skipLabel(sc,K)+'까지는 복습만 배정했어요.':'1회독은 '+rest1(sc,K)+', 2회독부터 전체예요.');
  if(p.method==='forget'){
   var L=p.s.filter(function(x){return x.r===0}).length,cut=L*FORGET.length-(p.s.length-L);
   if(L<30)n.push('진행 가능한 날이 '+L+'일이라 학습을 '+L+'일에 나눴어요.');
@@ -253,8 +266,13 @@ function renderForm(){
  $('#pv').textContent=!n?'입력 예시\n· 78 → 1~78 전체\n· 1~100p → 1쪽부터 100쪽\n· 1단원, 2단원, 3단원 → 3개 항목\n· 파트1(챕터6), 파트2(챕터5) → 6+5 = 11개 항목'
   :sc.list?'인식: 총 '+n+'개 항목\n· '+sc.desc.join('\n· ')
   :'인식: '+sc.pre+sc.a+'~'+sc.b+sc.unit+' (총 '+n+(sc.unit||'개')+')';
+ var K=n?skipCount(sc,S.f.skip):0;
+ if(K>0)$('#pv').textContent+='\n이미 공부: '+lab(sc,[0,K])+' → 1회독은 '+rest1(sc,K)+(S.method==='forget'?' (공부한 부분은 복습만)':'');
+ else if(K===-1)$('#pv').textContent+='\n이미 공부한 곳: '+(sc.list?'1~'+(n-1)+' 사이 개수':sc.pre+sc.a+'~'+(sc.b-1)+sc.unit+' 사이 번호')+'로 입력해 주세요.';
+ else if(K===-2)$('#pv').textContent+='\n이미 전체를 공부했다면 비워두세요. 1회독부터 전체로 짜요.';
 }
 function syncStart(){var t=today(),nw=new Date();$('#start').value=t;$('#target').min=t;$('#tdt').textContent=(nw.getMonth()+1)+'월 '+nw.getDate()+'일 '+DN[nw.getDay()]+'요일'}
+function skipNote(p){var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip);return K>0?' · '+esc(skipLabel(sc,K))+'까지 공부함':''}
 function planBadge(p){if(p.method==='forget')return'망각곡선';var c=p.s.filter(function(x){return!x.ok})[0]||p.s[p.s.length-1];return c?c.r+'회독 · '+c.p+'일':'-'}
 function renderHero(){
  var e=$('#hero'),d=S.dd||{};
@@ -280,7 +298,7 @@ function renderProg(){window._rt=Date.now();renderHero();
   var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%5,id=esc(p.id);
   h+='<div class="card pcard" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">목표일 '+esc(p.target.slice(5).replace('-','/'))+'</span></div>'
    +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
-   +'<div class="meta">공부 범위: '+esc(p.scope.replace(/\n/g,', '))+'</div>'
+   +'<div class="meta">공부 범위: '+esc(p.scope.replace(/\n/g,', '))+skipNote(p)+'</div>'
    +'<div style="margin-top:6px"><span class="badge">'+planBadge(p)+'</span> <span class="meta">'+esc(p.start)+' ~ '+esc(p.target)+'</span></div>'
    +'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="meta">'+dn+' / '+t+' 완료 ('+pc+'%)</div>'
    +'<details data-id="'+id+'"'+(S.open[p.id]?' open':'')+'><summary>전체 회독 일정</summary>'+roundsHtml(p)+'</details></div>'});
@@ -313,7 +331,7 @@ function msg(id,t){var e=$(id);e.textContent=t;e.classList.remove('hide')}
 function setOk(k,v){var a=k.split(':');
  if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
  else S.tasks.forEach(function(t){if(String(t.id)===a[1])t.ok=v})}
-function resetAll(){S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',days:'30',rounds:'',target:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
+function resetAll(){S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',days:'30',rounds:'',target:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
 function generate(){
  syncStart();var f=S.f,sc=parseStudyScope(f.scope),t=today();
  if(!sc.items.length)return msg('#msg','공부 범위를 입력해 주세요.');
@@ -321,10 +339,11 @@ function generate(){
  if(f.target<t)return msg('#msg','목표일은 오늘 이후여야 합니다.');
  if(f.target>addD(t,MAX_DAYS-1))return msg('#msg','목표일은 10년 이내로 정해 주세요.');
  if(!S.wd.length)return msg('#msg','진행 요일을 하나 이상 선택해 주세요.');
+ var K=skipCount(sc,f.skip);if(K===-1)return msg('#msg','이미 공부한 곳은 범위 안의 숫자로 입력해 주세요.');if(K===-2)return msg('#msg','이미 공부한 곳이 범위 전체예요. 처음부터 회독하려면 비워 주세요.');
  if(S.method==='simple'){
   if(!posInt(f.days))return msg('#msg','1회독 일 수는 1 이상의 정수로 입력해 주세요.');
   if(String(f.rounds).trim()&&!posInt(f.rounds))return msg('#msg','목표 회독 수는 비우거나 1 이상의 정수로 입력해 주세요.')}
- var p={c:S.plans.length%5,id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
+ var p={c:S.plans.length%5,id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
  p.s=build(p);if(!p.s.length)return msg('#msg','목표일까지 선택한 요일이 하루도 없습니다.');
  S.plans.push(p);msg('#msg',['계획을 생성했습니다. 총 '+p.s.length+'개 일정, '+dday(p.target)+'.'].concat(genNote(p)).join(' '))}
 function carry(){
@@ -366,10 +385,10 @@ document.addEventListener('change',function(e){
 });
 $('#tx').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-act="addt"]').click()}});
 document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DETAILS'&&d.getAttribute('data-id')&&Date.now()-(window._rt||0)>400){S.open[d.getAttribute('data-id')]=d.open;save()}},true);
-['name','scope','days','rounds','target'].forEach(function(k){
+['name','scope','skip','days','rounds','target'].forEach(function(k){
  var el=$('#'+k),h=function(){S.f[k]=el.value;renderForm();save()};
  el.addEventListener('input',h);el.addEventListener('change',h)});
-function syncFields(){['name','scope','days','rounds','target'].forEach(function(k){$('#'+k).value=S.f[k]||''})}
+function syncFields(){['name','scope','skip','days','rounds','target'].forEach(function(k){$('#'+k).value=S.f[k]||''})}
 function refresh(){syncStart();renderForm();renderProg();renderDaily()}
 window.addEventListener('focus',refresh);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});

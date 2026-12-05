@@ -5,7 +5,7 @@ const html = fs.readFileSync(file, 'utf8');
 const js = html.split('<script>')[1].split('var EX=')[0];
 const ctx = { document: { querySelector() {} }, localStorage: {} };
 vm.createContext(ctx); vm.runInContext(js, ctx);
-const { parseStudyScope, build, addD, pd, today } = ctx;
+const { parseStudyScope, build, addD, pd, today, skipCount, lab } = ctx;
 
 const fails = {}; let checked = 0;
 function bad(kind, info) { (fails[kind] = fails[kind] || []).push(info); }
@@ -23,6 +23,14 @@ scopeCases.forEach(([t, n]) => {
   if (sc.items.length !== n) bad('범위 인식', `"${t.replace(/\n/g, '\\n')}" → ${sc.items.length}개 (기대 ${n})`);
 });
 
+// ---------- 1-2. 이미 공부한 곳 ----------
+[['78','5',5,'6~78'],['1~100p','30',30,'31~100p'],['50~100p','60',11,'61~100p'],['50~100p','49',-1],['78','78',-2],['78','',0],['78','abc',-1],
+ ['파트1(챕터6), 파트2(챕터5)','6',6,'파트2 챕터1~5'],['파트1(챕터6), 파트2(챕터5)','5',5,'파트1 챕터6 ~ 파트2 챕터5'],['챕터12','3',3,'챕터4~12']].forEach(([t,v,k,rest])=>{
+  checked++;const sc=parseStudyScope(t),c=skipCount(sc,v);
+  if(c!==k)bad('이미 공부한 곳 해석',`"${t}" + "${v}" → ${c} (기대 ${k})`);
+  else if(rest&&lab(sc,[c,sc.items.length])!==rest)bad('이미 공부한 곳 라벨',`"${t}" + "${v}" → ${lab(sc,[c,sc.items.length])} (기대 ${rest})`);
+});
+
 // ---------- 2. 계획 생성 전수 검사 ----------
 const START = '2026-12-07'; // 월요일
 const wdSets = []; for (let m = 1; m < 128; m++) wdSets.push([0,1,2,3,4,5,6].filter(d => m >> d & 1));
@@ -35,10 +43,14 @@ const methods = [
   { method: 'forget' },
 ];
 const ex = {};
-for (const m of methods) for (const wd of wdSets) for (const sp of spans) for (const scope of Ns) {
-  const p = Object.assign({ cyc: 'shrink', days: '30', rounds: '' }, m, { scope, start: START, target: addD(START, sp), wd });
+for (const m of methods) for (const [wi, wd] of wdSets.entries()) for (const sp of spans) for (const scope of Ns) for (const sk of ['', '1', 'half', 'last']) {
+  const N0 = parseStudyScope(scope).items.length;
+  if (sk && (wi % 9 || N0 < 2)) continue; // 이미 공부한 곳 조합은 요일 일부만 표본으로
+  const skip = sk === '1' ? '1' : sk === 'half' ? String(Math.floor(N0 / 2)) : sk === 'last' ? String(N0 - 1) : '';
+  const K = skip ? +skip : 0;
+  const p = Object.assign({ cyc: 'shrink', days: '30', rounds: '' }, m, { scope, skip, start: START, target: addD(START, sp), wd });
   checked++;
-  const key = `${m.method}/${m.cyc || ''}/d${m.days || ''}/r${m.rounds || ''}/wd${wd.join('')}/+${sp}일/N=${scope}`;
+  const key = `${m.method}/${m.cyc || ''}/d${m.days || ''}/r${m.rounds || ''}/wd${wd.join('')}/+${sp}일/N=${scope}/skip${skip}`;
   let s; try { s = build(p); } catch (e) { bad('예외', key + ' ' + e.message); continue; }
   const N = parseStudyScope(scope).items.length;
   const avail = []; for (let d = START; d <= p.target; d = addD(d, 1)) if (wd.includes(pd(d).getDay())) avail.push(d);
@@ -55,7 +67,7 @@ for (const m of methods) for (const wd of wdSets) for (const sp of spans) for (c
     s.forEach(x => { const g = x.l.split(' · ').pop(); (byL[g] = byL[g] || []).push(x); });
     for (const g in byL) {
       const a = byL[g];
-      if (a[0].r !== 0) bad('망각곡선: 학습 전 복습', key + ' ' + g);
+      if (a[0].r !== 0 && !(K && a[0].i[0] === 0 && a[0].i[1] === K)) bad('망각곡선: 학습 전 복습', key + ' ' + g);
       for (let i = 1; i < a.length; i++) if (a[i].d <= a[i - 1].d) { bad('망각곡선: 복습이 같은 날/역순', key + ' ' + g + ' ' + a[i].d); break; }
     }
     continue;
@@ -67,6 +79,9 @@ for (const m of methods) for (const wd of wdSets) for (const sp of spans) for (c
   for (const r of rs) {
     const cnt = rounds[r].length, full = rounds[r][0].p;
     if (cnt !== full) bad('마지막 회독이 범위 일부만 다룸', `${key} ${r}회독 ${cnt}/${full}일`);
+    const iv = rounds[r].map(x => x.i), st = r === 1 ? K : 0;
+    if (iv[0][0] !== st || iv[iv.length - 1][1] !== N || iv.some((v, j) => j && v[0] !== iv[j - 1][1]))
+      bad('회독 범위가 빈틈/겹침', `${key} ${r}회독 ${JSON.stringify(iv).slice(0, 60)}`);
   }
   if (m.method === 'simple' && /^\d+$/.test(m.rounds) && +m.rounds > 0 && rs.length > +m.rounds) bad('목표 회독 수 초과', key);
 }
