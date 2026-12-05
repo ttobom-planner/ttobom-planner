@@ -1,6 +1,6 @@
 {
- "name": "학습 플래너",
- "short_name": "학습 플래너",
+ "name": "또봄 - 회독 플래너",
+ "short_name": "또봄",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",

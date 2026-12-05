@@ -11,7 +11,7 @@ reg = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:')"
 html = src.replace('<style>', head + '<style>', 1).replace('</body>', reg + '</body>', 1)
 open('index.html', 'w', encoding='utf-8').write(html)
 open('manifest.webmanifest', 'w', encoding='utf-8').write(json.dumps({
-  "name": "학습 플래너", "short_name": "학습 플래너", "lang": "ko",
+  "name": "또봄 - 회독 플래너", "short_name": "또봄", "lang": "ko",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#f5f5f7", "theme_color": "#f5f5f7",
   "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
