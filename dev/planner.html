@@ -30,7 +30,7 @@ h1{-webkit-user-select:none;user-select:none;font-size:22px;font-weight:700;lett
 h2{font-size:15px;font-weight:600;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
 .meta{font-size:13px;color:var(--sub)}
-.hide{display:none}
+.hide{display:none!important}
 
 /* ---------- 버튼 ---------- */
 button{font:inherit;font-weight:500;color:var(--tx);background:var(--fill);border:0;border-radius:10px;padding:9px 12px;min-height:42px;cursor:pointer;word-break:keep-all;transition:transform .12s,opacity .12s}
@@ -110,6 +110,8 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 details.np{padding:0;margin-bottom:14px;border-top:1px solid var(--line)}
 details.np>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:16px 18px;font-size:15px;font-weight:600}
 details.np>summary::-webkit-details-marker{display:none}
+details.np.editing{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+details.np.editing #npT{color:var(--ac)}
 details.np>summary::after{content:"›";margin-left:auto;color:var(--sub);font-size:20px;line-height:1;transition:transform .15s}
 details.np[open]>summary::after{transform:rotate(90deg)}
 details.np>.in{padding:0 18px 18px}
@@ -135,7 +137,7 @@ details.cy[open]{padding-bottom:8px}
 <div id="hero"></div><div class="tabs"><button data-act="tab" data-v="plan" id="tPlan">회독 계획 짜기</button><button data-act="tab" data-v="daily" id="tDaily">일일 학습 계획</button></div>
 
 <section id="vPlan">
-<details class="card np" id="np" data-id="newplan"><summary>새 계획 <span class="meta" id="npHint"></span></summary><div class="in">
+<details class="card np" id="np" data-id="newplan"><summary><span id="npT">새 계획</span> <span class="meta" id="npHint"></span></summary><div class="in">
 <label class="f" for="name">계획 이름</label><input id="name" placeholder="예: 행정법 기본서">
 <label class="f" for="scope">공부 범위</label><textarea id="scope" placeholder="예: 78 또는 1~100p 또는 1단원, 2단원 또는 파트1(챕터6), 파트2(챕터5)"></textarea>
 <div class="note" id="pv"></div>
@@ -151,7 +153,7 @@ details.cy[open]{padding-bottom:8px}
 <label class="f">회독 진행 요일</label>
 <div class="wd" id="wd"></div>
 <div class="seg" style="margin-top:6px"><button data-act="pre" data-v="all" id="pAll">주간</button><button data-act="pre" data-v="week" id="pWk">주중</button></div>
-<div class="btns"><button class="pri" data-act="fclear" style="background:var(--fill);color:var(--tx)">입력 초기화</button><button class="pri" data-act="gen">계획 생성</button></div><div class="note hide" id="msg"></div>
+<div class="btns"><button class="pri" data-act="fclear" id="clrBtn" style="background:var(--fill);color:var(--tx)">입력 초기화</button><button class="pri" data-act="gen" id="genBtn">계획 생성</button></div><div class="note hide" id="msg"></div>
 </div></details>
 <div class="card"><h2>회독 진척도 요약</h2><div id="prog"></div></div>
 </section>
@@ -285,7 +287,9 @@ function renderForm(){
  var w=S.wd.slice().sort().join();$('#pAll').classList.toggle('on',S.wd.length===7);$('#pWk').classList.toggle('on',w==='1,2,3,4,5');
  $('#dd').textContent=S.f.target?dday(S.f.target):'';
  $('#rstBtn').textContent=pend==='reset'?'한 번 더 누르기':'초기화';
- $('#npHint').textContent=S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
+ var ep=editPlan();$('#npT').textContent=ep?'계획 수정':'새 계획';$('#np').classList.toggle('editing',!!ep);
+ $('#npHint').textContent=ep?'· '+ep.name:S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
+ $('#genBtn').textContent=ep?'수정 저장':'계획 생성';$('#clrBtn').textContent=ep?'수정 취소':'입력 초기화';
  var sc=parseStudyScope(S.f.scope),n=sc.items.length;
  $('#pv').textContent=!n?'입력 예시\n· 78 → 1~78 전체\n· 1~100p → 1쪽부터 100쪽\n· 1단원, 2단원, 3단원 → 3개 항목\n· 파트1(챕터6), 파트2(챕터5) → 6+5 = 11개 항목'
   :sc.list?'인식: 총 '+n+'개 항목\n· '+sc.desc.join('\n· ')
@@ -336,7 +340,7 @@ function renderProg(){window._rt=Date.now();renderHero();
   var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%5,id=esc(p.id);
   var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip),scopeSum=sc.list?(sc.desc.length>1?sc.desc.length+'개 묶음 · 총 '+sc.items.length+'개':esc(sc.items[0])):esc(sc.pre+sc.a+'~'+sc.b+sc.unit)+' · '+sc.items.length+'개';
   h+='<div class="card pcard" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+planBadge(p)+'</span></div>'
-   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
+   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
    +'<dl class="pinfo"><dt>범위</dt><dd>'+scopeSum
    +(sc.list&&sc.desc.length>1?'<details class="scd" data-id="'+id+'sc"'+(S.open[p.id+'sc']?' open':'')+'><summary>범위 자세히</summary><div class="chips">'+sc.desc.map(function(d){return'<span>'+esc(d)+'</span>'}).join('')+'</div></details>':'')+'</dd>'
    +(K>0?'<dt>진도</dt><dd>'+esc(skipLabel(sc,K))+'까지 공부하고 시작</dd>':'')
@@ -373,7 +377,18 @@ function msg(id,t){var e=$(id);e.textContent=t;e.classList.remove('hide')}
 function setOk(k,v){var a=k.split(':');
  if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
  else S.tasks.forEach(function(t){if(String(t.id)===a[1])t.ok=v})}
-function resetAll(){S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
+function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
+function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''}}
+function editPlan(){if(!S.edit)return null;for(var i=0;i<S.plans.length;i++)if(S.plans[i].id===S.edit)return S.plans[i];S.edit='';return null}
+function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같은 회독에서 다 끝낸 범위면 완료로 둠. 범위 자체가 바뀌면 -1
+ if(parseStudyScope(o.scope).items.join('\n')!==parseStudyScope(n.scope).items.join('\n'))return o.s.some(function(x){return x.ok})?-1:0;
+ var done={},c=0;o.s.forEach(function(x){if(x.ok&&x.i)for(var j=x.i[0];j<x.i[1];j++)done[x.r+':'+j]=1});
+ n.s.forEach(function(x){if(!x.i||x.i[1]<=x.i[0])return;for(var j=x.i[0];j<x.i[1];j++)if(!done[x.r+':'+j])return;x.ok=true;c++});
+ return c}
+function startEdit(id){var p=null;S.plans.forEach(function(q){if(q.id===id)p=q});if(!p)return;
+ S.edit=id;S.f={name:p.name||'',scope:p.scope||'',skip:p.skip||'',start:p.start||'',days:String(p.days||'30'),rounds:p.rounds||'',target:p.target||''};
+ S.method=p.method;S.cyc=p.cyc||'shrink';S.wd=(p.wd||[1,2,3,4,5,6,0]).slice();syncFields();syncStart();$('#msg').classList.add('hide');
+ $('#np').open=true;S.open.newplan=true;setTimeout(function(){$('#np').scrollIntoView({behavior:'smooth',block:'start'})},50)}
 function generate(){
  syncStart();var f=S.f,sc=parseStudyScope(f.scope),t=f.start||today();
  if(!sc.items.length)return msg('#msg','공부 범위를 입력해 주세요.');
@@ -385,9 +400,12 @@ function generate(){
  if(S.method==='simple'){
   if(!posInt(f.days))return msg('#msg','1회독 일 수는 1 이상의 정수로 입력해 주세요.');
   if(String(f.rounds).trim()&&!posInt(f.rounds))return msg('#msg','목표 회독 수는 비우거나 1 이상의 정수로 입력해 주세요.')}
- var n0=0,p={c:S.plans.length%5,id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
+ var ep=editPlan(),n0=0,p={c:ep?ep.c:S.plans.length%5,id:ep?ep.id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
  p.s=build(p);if(!p.s.length)return msg('#msg','목표일까지 선택한 요일이 하루도 없습니다.');
  if(t<today())n0=p.s.filter(function(x){return x.d<today()}).length;
+ if(ep){var kept=keepOk(ep,p);S.plans[S.plans.indexOf(ep)]=p;S.edit='';S.f=blankF();syncFields();syncStart();
+  setTimeout(function(){$('#np').open=false;S.open.newplan=false;save();$('#prog').scrollIntoView({behavior:'smooth',block:'start'})},1400);
+  return msg('#msg',['\''+p.name+'\' 계획을 수정했어요. 총 '+p.s.length+'개 일정, '+dday(p.target)+'.',kept<0?'공부 범위가 바뀌어서 체크 기록은 처음부터 시작해요.':kept?'체크한 기록 '+kept+'개는 그대로 남겼어요.':''].concat(genNote(p)).join(' '))}
  S.plans.push(p);setTimeout(function(){$('#np').open=false;S.open.newplan=false;save();$('#prog').scrollIntoView({behavior:'smooth',block:'start'})},900);msg('#msg',['계획을 생성했습니다. 총 '+p.s.length+'개 일정, '+dday(p.target)+'.'].concat(genNote(p)).concat(t<today()&&n0?['시작일이 지나서 '+n0+'개는 지난 날짜에 들어갔어요. 이미 했다면 체크하고, 아니면 일일 계획에서 \'밀린 일정 가져오기\'를 쓰세요.']:[]).join(' '))}
 function carry(){
  var t=today();if(S.sel<t)return msg('#dmsg','지난 날짜로는 가져올 수 없어요. 오늘 이후 날짜를 선택해 주세요.');
@@ -404,7 +422,7 @@ document.addEventListener('click',function(e){
  else if(a==='wd'){var n=+v,i=S.wd.indexOf(n);if(i>=0)S.wd.splice(i,1);else S.wd.push(n)}
  else if(a==='pre'){S.wd=v==='all'?[1,2,3,4,5,6,0]:[1,2,3,4,5]}
  else if(a==='gen'){generate()}
- else if(a==='del'){if(pend!==id){pend=id}else{S.plans=S.plans.filter(function(p){return p.id!==id});pend=''}}
+ else if(a==='del'){if(pend!==id){pend=id}else{S.plans=S.plans.filter(function(p){return p.id!==id});if(S.edit===id){S.edit='';S.f=blankF();syncFields();syncStart()}pend=''}}
  else if(a==='reset'){if(pend!=='reset'){pend='reset'}else{resetAll();pend=''}}
  else if(a==='ddedit'){S.ddEdit=true}
  else if(a==='ddx'){S.ddEdit=false}
@@ -417,7 +435,8 @@ document.addEventListener('click',function(e){
  else if(a==='addt'){var t=$('#tx').value.trim();if(t){S.tasks.push({id:Date.now(),d:S.sel,text:t,ok:false});$('#tx').value=''}}
  else if(a==='dt'){S.tasks=S.tasks.filter(function(t){return String(t.id)!==id})}
  else if(a==='carry'){carry()}
- else if(a==='fclear'){S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:''};syncFields();syncStart();$('#msg').classList.add('hide')}
+ else if(a==='edit'){startEdit(id)}
+ else if(a==='fclear'){S.edit='';S.f=blankF();syncFields();syncStart();$('#msg').classList.add('hide')}
  if(a==='tab'||a==='dprev'||a==='dnext'||a==='tod')$('#dmsg').classList.add('hide');
  render();
 });
