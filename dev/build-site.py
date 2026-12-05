@@ -1,4 +1,4 @@
-# dev/planner.html → public/ (배포 폴더) (GitHub Pages용: 앱 아이콘, 매니페스트, 오프라인 지원 추가)
+# dev/planner.html → docs/ (배포 폴더) (GitHub Pages용: 앱 아이콘, 매니페스트, 오프라인 지원 추가)
 import json, re, hashlib
 from PIL import Image, ImageDraw
 src = open('dev/planner.html', encoding='utf-8').read()
@@ -9,8 +9,8 @@ head = ('<link rel="manifest" href="manifest.webmanifest">'
 reg = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:')"
        "navigator.serviceWorker.register('sw.js').catch(function(){})</script>")
 html = src.replace('<style>', head + '<style>', 1).replace('</body>', reg + '</body>', 1)
-open('public/'+'index.html', 'w', encoding='utf-8').write(html)
-open('public/'+'manifest.webmanifest', 'w', encoding='utf-8').write(json.dumps({
+open('docs/'+'index.html', 'w', encoding='utf-8').write(html)
+open('docs/'+'manifest.webmanifest', 'w', encoding='utf-8').write(json.dumps({
   "name": "또봄 - 회독 플래너", "short_name": "또봄", "lang": "ko",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#f5f5f7", "theme_color": "#f5f5f7",
@@ -18,7 +18,7 @@ open('public/'+'manifest.webmanifest', 'w', encoding='utf-8').write(json.dumps({
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]
 }, ensure_ascii=False, indent=1))
-open('public/'+'sw.js', 'w', encoding='utf-8').write(f"""// 오프라인 지원: 저장해 둔 화면을 먼저 보여주고, 인터넷이 되면 최신 버전으로 갱신
+open('docs/'+'sw.js', 'w', encoding='utf-8').write(f"""// 오프라인 지원: 저장해 둔 화면을 먼저 보여주고, 인터넷이 되면 최신 버전으로 갱신
 const C = 'planner-{ver}', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); }});
@@ -36,6 +36,6 @@ def icon(n):
     pts = [(64 * s, 92 * s), (82 * s, 110 * s), (118 * s, 70 * s)]; w = int(14 * s)
     d.line(pts, fill='#5b9bf0', width=w, joint='curve')
     for x, y in (pts[0], pts[2]): d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill='#5b9bf0')
-    im.resize((n, n), Image.LANCZOS).save(f'public/icon-{n}.png')
+    im.resize((n, n), Image.LANCZOS).save(f'docs/icon-{n}.png')
 for n in (180, 192, 512): icon(n)
 print('사이트 파일 생성 완료, 버전', ver)
