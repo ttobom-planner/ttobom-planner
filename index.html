@@ -144,7 +144,7 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 </main>
 <script>
 var $=function(s){return document.querySelector(s)};
-var KEY='studyPlannerV1',DN=['일','월','화','수','목','금','토'],ORD=[1,2,3,4,5,6,0],pend='';
+var KEY='ttobomV1',DN=['일','월','화','수','목','금','토'],ORD=[1,2,3,4,5,6,0],pend='';
 var MAX_DAYS=3660; // 계획 기간 상한(약 10년)
 function pad(n){return n<10?'0'+n:''+n}
 function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -155,7 +155,7 @@ function dday(t){if(!t)return'';var n=Math.round((pd(t)-pd(today()))/864e5);retu
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function posInt(v){v=String(v==null?'':v).trim();return /^\d+$/.test(v)&&+v>=1?+v:0}
 var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',days:'30',rounds:'',target:''}};
-function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main}
+function load(){try{localStorage.removeItem('studyPlannerV1')}catch(e){}try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- 공부 범위 인식 ----------
