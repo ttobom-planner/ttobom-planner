@@ -194,6 +194,7 @@ details.cy[open]{padding-bottom:8px}
 #vRoom .sw{width:30px;height:30px;padding:0!important;border-radius:50%!important}
 #vRoom .sw.on{box-shadow:0 0 0 2px var(--card) inset}
 #vRoom .exp i{background:var(--line)}#vRoom .exp i.on{background:#5cb985}
+#vRoom .cheer{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--c0);font-size:14px;line-height:1.55}
 #vRoom ul.rule{font-size:13px;color:var(--sub);margin:10px 0 0;padding-left:18px}
 #vRoom .mkd>summary{font-weight:600}
 #vRoom .rop input[type=text]{height:40px}
@@ -249,7 +250,7 @@ details.cy[open]{padding-bottom:8px}
  <div class="lv"><b id="lvN"></b><span class="t" id="lvT"></span><div class="exp" id="exp"></div></div>
  <div class="room" id="room" role="img" aria-label="도트로 그린 내 방"><canvas id="cv" width="160" height="120"></canvas>
   <div class="bub" id="bub" hidden></div><div class="dlg" id="dlg" hidden><span class="nm" id="dNm"></span><span id="dTx"></span><span class="nx" id="dNx" hidden>▼</span></div></div>
- <div class="card"><h2 id="rToday"></h2><div class="meta" id="rXp"></div>
+ <div class="card"><h2 id="rToday"></h2><p class="cheer" id="rCheer"></p><div class="meta" id="rXp"></div>
   <ul class="rule"><li>체크 1개 +10, 그날 일정을 다 끝내면 +30, 한 회독을 다 끝내면 +100</li><li>레벨이 오를수록 창밖이 겨울에서 봄으로 바뀌어요. 방을 누르면 말을 걸어요.</li></ul></div>
  <details class="card mkd" id="rMake" data-id="rmake"><summary>캐릭터 꾸미기</summary>
   <div class="mk" style="margin-top:12px">
@@ -508,6 +509,12 @@ function roomState(){
  S.tasks.forEach(function(x){if(x.d===t){n++;if(x.ok)k++}else if(x.d<t&&!x.ok)late++});
  var st=h>=23||h<6?'sleep':n&&k===n?'done':k?'study':late?'sleep':'free';
  return{st:st,n:n,k:k,late:late}}
+/* 응원: '또봄' = 또 보면 내 것이 되고, 겨울 뒤엔 봄이 또 온다. 날마다 하나씩, 오늘 상태에 맞으면 그 말을 먼저 */
+var CHEER=['한 번 본 건 또 보면 내 것이 돼요. 그래서 또봄이에요.','겨울은 지나가고, 봄은 또 와요. 오늘도 한 칸만.','처음 볼 땐 낯설어도, 또 보면 반가워져요.','느려도 괜찮아요. 또 보면 돼요.','오늘 본 페이지가 시험장에서 또 반겨줄 거예요.','회독은 반복이 아니라, 봄을 앞당기는 일이에요.','시험이 끝나면 진짜 봄을 맞이해요. 조금만 더!'];
+function cheerMsg(st){
+ if(st.n&&st.k===st.n)return'오늘 분량 끝! 봄이 한 걸음 더 가까워졌어요. 🌸';
+ if(st.late&&!st.k)return'밀린 건 괜찮아요. 봄은 또 오니까, 오늘 한 칸만 해봐요.';
+ var t=today(),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%9973;return CHEER[h%CHEER.length]}
 function renderRoom(){
  if(!window.Room)return;
  var X=roomXP(),L=1;while(X.xp>=lvStart(L+1))L++;
@@ -517,7 +524,7 @@ function renderRoom(){
  if(S.tab!=='room')return;
  var st=roomState(),hello=!R0.hi;R0.hi=1;if(up)R0.seen=L;
  $('#rToday').textContent=st.n?'오늘 '+st.k+' / '+st.n+' 완료'+(st.k===st.n?' 🎉':''):'오늘은 일정이 없어요';
- $('#rXp').textContent='경험치 '+X.xp+' · 다음 레벨까지 '+(lvStart(L+1)-X.xp)+(st.late?' · 밀린 일정 '+st.late+'개':'');
+ $('#rCheer').textContent=cheerMsg(st);$('#rXp').textContent='경험치 '+X.xp+' · 다음 레벨까지 '+(lvStart(L+1)-X.xp)+(st.late?' · 밀린 일정 '+st.late+'개':'');
  Room.sync({L:L,season:Math.min(5,L),into:X.xp-lvStart(L),need:lvStart(L+1)-lvStart(L),st:st.st,up:up,prevSeason:prev,hello:hello&&!up});
  save()}
 function render(){
