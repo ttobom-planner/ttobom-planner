@@ -21,11 +21,12 @@
 
 /* ---------- 기본 ---------- */
 *{box-sizing:border-box}
-html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+html{overflow-x:hidden;background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
 body{text-wrap:pretty;margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
 main{max-width:640px;margin:0 auto;padding:36px 16px 40px} /* 위쪽은 아이폰 상단 흐림 영역에 제목이 걸리지 않게 넉넉히 */
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
 header h1,header button{white-space:nowrap}
+body{overflow-x:clip}
 @media (max-width:380px){header h1{font-size:20px}header button.sm{padding:5px 8px}header>span{gap:4px!important}}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20;pointer-events:none}
 header .meta{margin-top:2px}
@@ -49,7 +50,7 @@ button.sm{min-height:34px;padding:5px 10px;font-size:13px}
 .tabs button,.seg button{background:transparent;min-height:36px;border-radius:9px;color:var(--sub)}
 .tabs button.on,.seg button.on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10;margin-bottom:12px;box-shadow:0 0 0 8px var(--bg)}
-.tabs.stuck::before{content:"";position:absolute;left:-24px;right:-24px;bottom:100%;height:400px;background:var(--bg);pointer-events:none}
+.tabs.stuck::before{content:"";position:absolute;left:50%;width:100vw;transform:translateX(-50%);bottom:100%;height:400px;background:var(--bg);pointer-events:none}
 .wd{display:flex;gap:6px}
 .wd button{flex:1;min-width:0;height:42px;border-radius:50%;padding:0}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -253,7 +254,7 @@ details.cy[open]{padding-bottom:8px}
 .tabs button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6f9c;margin-left:4px;vertical-align:2px}
 </style></head><body><main>
 <header><div><h1>🌸 또봄 플래너</h1><div class="meta" id="tdt"></div></div><span style="display:flex;gap:6px"><button class="sm" data-act="tab" data-v="help" id="hlpBtn">사용법</button><button class="sm del" id="rstBtn" data-act="reset">초기화</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
-<div class="card iost hide" id="iosTip"><b>📌 홈 화면에 추가해서 쓰세요</b><p>사파리에서 쓴 기록과 홈 화면 앱의 기록은 따로 저장돼요. 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르고, 앞으로는 그 아이콘으로 열어요.</p><button class="sm" data-act="iosx">알겠어요</button></div><div id="hero"></div><div class="tabs"><button data-act="tab" data-v="plan" id="tPlan">회독 계획 짜기</button><button data-act="tab" data-v="daily" id="tDaily">일일 학습 계획</button><button data-act="tab" data-v="room" id="tRoomB">내 방</button></div>
+<div class="card iost hide" id="iosTip"><b>📌 홈 화면에 추가해서 쓰세요</b><p>사파리에서 쓴 기록과 홈 화면 앱의 기록은 따로 저장돼요. 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르고, 앞으로는 그 아이콘으로 열어요.</p><button class="sm" data-act="iosx">알겠어요</button></div><div id="hero"></div><div class="tabs"><button data-act="tab" data-v="plan" id="tPlan">회독 계획 짜기</button><button data-act="tab" data-v="daily" id="tDaily">일일 학습 계획</button><button data-act="tab" data-v="room" id="tRoomB">내 방</button></div>
 
 <section id="vPlan">
 <details class="card np" id="np" data-id="newplan"><summary><span id="npT">새 계획</span> <span class="meta" id="npHint"></span></summary><div class="in">
@@ -264,15 +265,15 @@ details.cy[open]{padding-bottom:8px}
 <label class="f" for="skip">이미 공부한 만큼 (선택) <span class="more" data-act="help" data-v="hSkip">자세히 ›</span></label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="처음부터면 비워두세요. 예: 5강까지 들었으면 5">
 <label class="f">회독 방식</label>
 <div class="mlist">
-<button class="mopt" data-act="method" data-v="simple"><b>단순 회독</b><span class="rec">처음이면 추천</span><small>범위 전체를 정한 날 수에 나눠 한 번 보고, 목표일까지 또 반복해요.</small><span class="more" data-act="help" data-v="hSimple">자세히 보기 ›</span></button>
-<button class="mopt" data-act="method" data-v="forget"><b>망각곡선 복습</b><small>매일 새로운 곳을 보고, 그곳을 1·3·7·14·30일 뒤에 다시 복습해요.</small><span class="more" data-act="help" data-v="hForget">자세히 보기 ›</span></button>
-<button class="mopt" data-act="method" data-v="x16"><b>점점 빠르게 (16-8-4-2-1)</b><small>처음엔 며칠에 걸쳐 꼼꼼히, 볼수록 짧게 여러 번 돌려요. 예: 8일 → 4일 → 2일 → 1일</small><span class="more" data-act="help" data-v="hX16">자세히 보기 ›</span></button>
-<button class="mopt" data-act="method" data-v="custom"><b>직접 설정</b><small>회독마다 며칠 걸릴지, 하루에 몇 개 볼지 내가 정해요.</small><span class="more" data-act="help" data-v="hCustom">자세히 보기 ›</span></button>
+<button class="mopt" data-act="method" data-v="simple"><b>단순 회독</b><span class="rec">처음이면 추천</span><small>범위 전체를 정한 날 수에 나눠 한 번 보고, 목표일까지 또 반복해요.</small><span class="more" data-act="help" data-v="hSimple">자세히 보기 ›</span></button>
+<button class="mopt" data-act="method" data-v="forget"><b>망각곡선 복습</b><small>매일 새로운 곳을 보고, 그곳을 1·3·7·14·30일 뒤에 다시 복습해요.</small><span class="more" data-act="help" data-v="hForget">자세히 보기 ›</span></button>
+<button class="mopt" data-act="method" data-v="x16"><b>점점 빠르게 (16-8-4-2-1)</b><small>처음엔 며칠에 걸쳐 꼼꼼히, 볼수록 짧게 여러 번 돌려요. 예: 8일 → 4일 → 2일 → 1일</small><span class="more" data-act="help" data-v="hX16">자세히 보기 ›</span></button>
+<button class="mopt" data-act="method" data-v="custom"><b>직접 설정</b><small>회독마다 며칠 걸릴지, 하루에 몇 개 볼지 내가 정해요.</small><span class="more" data-act="help" data-v="hCustom">자세히 보기 ›</span></button>
 </div>
 <div class="note" id="explain" style="white-space:pre-line"></div>
 <div id="fCyc"><label class="f">회독 주기</label>
-<label class="opt"><input type="radio" name="cyc" value="shrink"><span><b>처음부터 빠르게 (8-4-2-1)</b><small>1회독 8일 → 4일 → 2일 → 1일, 이걸 반복</small></span></label>
-<label class="opt"><input type="radio" name="cyc" value="shift"><span><b>처음만 천천히 (16-8-4-2-1)</b><small>맨 처음만 16일부터 시작, 그다음부터는 8-4-2-1 반복</small></span></label></div>
+<label class="opt"><input type="radio" name="cyc" value="shrink"><span><b>처음부터 빠르게 (8-4-2-1)</b><small>1회독 8일 → 4일 → 2일 → 1일, 이걸 반복</small></span></label>
+<label class="opt"><input type="radio" name="cyc" value="shift"><span><b>처음만 천천히 (16-8-4-2-1)</b><small>맨 처음만 16일부터 시작, 그다음부터는 8-4-2-1 반복</small></span></label></div>
 <div id="fCustom"><label class="f">회독마다 정하기</label>
 <div class="seg"><button data-act="unit" data-v="day">걸리는 일 수로</button><button data-act="unit" data-v="per">하루 분량으로</button></div>
 <input id="seq" type="text" autocomplete="off" style="margin-top:8px">
@@ -312,7 +313,7 @@ details.cy[open]{padding-bottom:8px}
  <div class="room" id="room" role="img" aria-label="도트로 그린 내 방"><canvas id="cv" width="160" height="120"></canvas>
   <div class="bub" id="bub" hidden></div><div class="dlg" id="dlg" hidden><span class="nm" id="dNm"></span><span id="dTx"></span><span class="nx" id="dNx" hidden>▼</span></div></div>
  <div class="card"><h2 id="rToday"></h2><p class="cheer" id="rCheer"></p><div class="meta" id="rXp"></div>
-  <ul class="rule"><li>체크 1개 +10</li><li>하루 일정을 다 끝내면 +30</li><li>한 회독을 다 끝내면 +100</li><li>레벨이 오를수록 창밖이 봄으로 바뀌어요.</li><li>방을 누르면 말을 걸어요.</li></ul></div>
+  <ul class="rule"><li>체크 1개 +10</li><li>하루 일정을 다 끝내면 +30</li><li>한 회독을 다 끝내면 +100</li><li>레벨이 오를수록 창밖이 봄으로 바뀌어요.</li><li>방을 누르면 말을 걸어요.</li></ul></div>
  <details class="card mkd" id="rMake" data-id="rmake"><summary>캐릭터 꾸미기</summary>
   <div class="mk" style="margin-top:12px">
    <div class="pv"><canvas id="pc" width="18" height="24"></canvas><div class="dirs"><button data-d="down">앞</button><button data-d="left">옆</button><button data-d="up">뒤</button></div></div>
@@ -328,81 +329,81 @@ details.cy[open]{padding-bottom:8px}
 </section>
 <section id="vHelp" class="hide help">
 <div class="card"><h2>🌱 회독이 뭐예요?</h2>
-<p>책이나 강의를 <b>처음부터 끝까지 한 번 보는 것</b>을 1회독이라고 해요. 두 번째로 다 보면 2회독이에요.</p>
-<p>시험 공부는 한 번을 오래 보는 것보다 <b>여러 번 반복해서 보는 게</b> 기억에 오래 남아요.</p>
-<p>또봄은 시험날까지 <b>언제 어디를 볼지</b> 날짜별로 짜줘요. 나는 매일 그날 분량만 보고 체크하면 돼요.</p></div>
+<p>책이나 강의를 <b>처음부터 끝까지 한 번 보는 것</b>을 1회독이라고 해요. 두 번째로 다 보면 2회독이에요.</p>
+<p>시험 공부는 한 번을 오래 보는 것보다 <b>여러 번 반복해서 보는 게</b> 기억에 오래 남아요.</p>
+<p>또봄은 시험날까지 <b>언제 어디를 볼지</b> 날짜별로 짜줘요. 나는 매일 그날 분량만 보고 체크하면 돼요.</p></div>
 
 <div class="card"><h2>🚀 시작하기</h2><ol class="hs">
-<li>맨 위 <b>D-Day 설정</b>에 시험 이름과 날짜를 넣어요.</li>
-<li><b>회독 계획 짜기</b> 탭 → 새 계획에서 공부 범위 · 회독 방식 · 목표일을 넣고 <b>계획 생성</b>을 눌러요.</li>
-<li>매일 <b>일일 학습 계획</b> 탭에서 오늘 볼 곳을 체크해요.</li></ol></div>
+<li>맨 위 <b>D-Day 설정</b>에 시험 이름과 날짜를 넣어요.</li>
+<li><b>회독 계획 짜기</b> 탭에서 공부 범위, 회독 방식, 목표일을 넣고 <b>계획 생성</b>을 눌러요.</li>
+<li>매일 <b>일일 학습 계획</b> 탭에서 오늘 볼 곳을 체크해요.</li></ol></div>
 
 <div class="card"><h2>✏️ 공부 범위 쓰는 법</h2>
-<p>숫자, 쪽수, 단원 이름 등 편하게 적으면 알아서 나눠요.</p>
+<p>숫자, 쪽수, 단원 이름 등 편하게 적으면 알아서 나눠요.</p>
 <div class="hrw"><div><span class="code">78</span> <span class="ar">→</span> 1~78 (78개)</div><div><span class="code">1~300p</span> <span class="ar">→</span> 1~300쪽</div><div><span class="code">2단원~5단원</span> <span class="ar">→</span> 2~5단원 (4개)</div><div><span class="code">총론, 각론</span> <span class="ar">→</span> 2개</div><div><span class="code">파트1(챕터6), 파트2(챕터5)</span> <span class="ar">→</span> 11개</div></div>
-<p class="tipx">적으면 입력칸 바로 아래에 <b>'인식: …'</b>으로 어떻게 읽었는지 보여줘요.</p></div>
+<p class="tipx">적으면 입력칸 바로 아래에 <b>'인식: …'</b>으로 어떻게 읽었는지 보여줘요.</p></div>
 
 <div class="card" id="hSkip"><h2>⏩ 이미 공부한 만큼 (선택)</h2>
-<p>계획을 세우기 전에 <b>앞부분을 이미 봤을 때만</b> 적어요. 처음부터라면 비워두세요.</p>
-<p>적으면 <b>1회독은 안 본 곳부터</b>, <b>2회독부터는 전체</b>를 봐요.</p>
+<p>계획을 세우기 전에 <b>앞부분을 이미 봤을 때만</b> 적어요. 처음부터라면 비워두세요.</p>
+<p>적으면 <b>1회독은 안 본 곳부터</b>, <b>2회독부터는 전체</b>를 봐요.</p>
 <div class="sk"><div class="skt">예 1 · 강의</div>
 <div>범위 <span class="code">1~20강</span> · 5강까지 들음 → <span class="code">5</span></div>
 <div class="skr">1회독: <b>6~20강</b><br>2회독부터: <b>1~20강</b></div></div>
 <div class="sk"><div class="skt">예 2 · 쪽수</div>
 <div>범위 <span class="code">50~100p</span> · 70쪽까지 봄 → <span class="code">70</span></div>
 <div class="skr">1회독: <b>71~100p</b><br>2회독부터: <b>50~100p</b></div>
-<div class="skm">숫자 범위면 <b>마지막으로 본 번호</b>를 적어요.</div></div>
+<div class="skm">숫자 범위면 <b>마지막으로 본 번호</b>를 적어요.</div></div>
 <div class="sk"><div class="skt">예 3 · 묶음 범위</div>
 <div>범위 <span class="code">파트1(챕터6), 파트2(챕터5)</span></div>
 <div>앞에서 3개(파트1 챕터1~3)를 봄 → <span class="code">3</span></div>
 <div class="skr">1회독: <b>파트1 챕터4부터</b><br>2회독부터: <b>전체</b></div>
-<div class="skm">쉼표로 나눈 범위면 <b>앞에서부터 몇&nbsp;개</b> 봤는지 적어요.</div></div>
-<p class="good">망각곡선 방식이면 이미 본 곳은 복습 일정으로만 넣어요.</p></div>
+<div class="skm">쉼표로 나눈 범위면 <b>앞에서부터 몇 개</b> 봤는지 적어요.</div></div>
+<p class="good">망각곡선 방식이면 이미 본 곳은 복습 일정으로만 넣어요.</p></div>
 
 <div class="card"><h2>🤔 어떤 회독 방식을 고를까?</h2>
-<p>잘 모르겠으면 <b>단순 회독</b>으로 시작하세요. 나중에 계획 카드의 <b>수정</b>으로 언제든 바꿀 수 있어요.</p>
-<p class="tipx">아래 예시는 모두 <b>100쪽 책 · 시험까지 40일</b> 기준이에요.</p></div>
+<p>잘 모르겠으면 <b>단순 회독</b>으로 시작하세요. 나중에 계획 카드의 <b>수정</b>으로 언제든 바꿀 수 있어요.</p>
+<p class="tipx">아래 예시는 모두 <b>100쪽 책 · 시험까지 40일</b> 기준이에요.</p></div>
 
 <div class="card mth" id="hSimple"><span class="mtag">방식 1</span><h2>단순 회독</h2>
-<p>정한 날 수 동안 범위를 똑같이 나눠 한 번 보고, 다 보면 처음부터 또 봐요.</p>
+<p>정한 날 수 동안 범위를 똑같이 나눠 한 번 보고, 다 보면 처음부터 또 봐요.</p>
 <div class="hb"><i style="flex:1">1회독 · 20일</i><i style="flex:1">2회독 · 20일</i></div>
-<p class="ex">1회독 일 수를 20일로 하면 하루 5쪽씩 20일, 그다음 20일 또 하루 5쪽씩. <b>40일 동안 2번</b> 봐요.</p>
-<p class="good">👍 처음 공부하는 과목, 매일 같은 양을 보고 싶을 때</p></div>
+<p class="ex">1회독을 20일로 하면 하루 5쪽씩 20일, 그다음 20일도 하루 5쪽씩 봐요. 그래서 <b>40일 동안 2번</b> 봐요.</p>
+<p class="good">👍 처음 공부하는 과목, 매일 같은 양을 보고 싶을 때</p></div>
 
 <div class="card mth" id="hX16"><span class="mtag">방식 2</span><h2>점점 빠르게 (16-8-4-2-1)</h2>
-<p>같은 범위를 <b>볼수록 더 짧은 기간에</b> 다시 봐요. 처음엔 이해하느라 오래 걸리지만, 두 번째부터는 아는 내용이라 금방 읽히거든요.</p>
+<p>같은 범위를 <b>볼수록 더 짧은 기간에</b> 다시 봐요. 처음엔 이해하느라 오래 걸리지만, 두 번째부터는 아는 내용이라 금방 읽히거든요.</p>
 <table class="xt"><tr><th>1회독</th><td>8일</td><td>하루 12~13쪽</td></tr>
 <tr><th>2회독</th><td>4일</td><td>하루 25쪽</td></tr>
 <tr><th>3회독</th><td>2일</td><td>하루 50쪽</td></tr>
 <tr><th>4회독</th><td>1일</td><td>하루 100쪽</td></tr></table>
-<p class="ex">기간은 반씩 줄고 하루 양은 늘어요. <b>15일 만에 4번</b> 보고, 이걸 시험날까지 반복해요. 40일이면 <b>약 10번</b> 봐요.</p>
-<p><b>처음부터 빠르게 (8-4-2-1)</b> 위 표처럼 8일부터 시작해요.</p>
-<p><b>처음만 천천히 (16-8-4-2-1)</b> 완전히 처음 보는 책이면 맨 처음 한 번만 16일에 걸쳐 보고, 그다음부터 위 표처럼 돌려요.</p>
-<p class="good">👍 한 번 이상 본 과목, 짧게 여러 번 돌리고 싶을 때</p></div>
+<p class="ex">기간은 반씩 줄고 하루 양은 늘어요. <b>15일 만에 4번</b> 보고, 이걸 시험날까지 반복해요. 40일이면 <b>약 10번</b> 봐요.</p>
+<p><b>처음부터 빠르게 (8-4-2-1)</b><br>위 표처럼 8일부터 시작해요.</p>
+<p><b>처음만 천천히 (16-8-4-2-1)</b><br>완전히 처음 보는 책이면 맨 처음 한 번만 16일에 걸쳐 보고, 그다음부터 위 표처럼 돌려요.</p>
+<p class="good">👍 한 번 이상 본 과목, 짧게 여러 번 돌리고 싶을 때</p></div>
 
 <div class="card mth" id="hForget"><span class="mtag">방식 3</span><h2>망각곡선 복습</h2>
-<p>사람은 배운 걸 금방 잊어요. 그래서 <b>잊을 때쯤 다시 보면</b> 오래 기억할 수 있어요.</p>
+<p>사람은 배운 걸 금방 잊어요. 그래서 <b>잊을 때쯤 다시 보면</b> 오래 기억할 수 있어요.</p>
 <div class="tl"><span>오늘 봄</span>→<span>1일 뒤</span>→<span>3일 뒤</span>→<span>7일 뒤</span>→<span>14일 뒤</span>→<span>30일 뒤</span></div>
-<p class="ex">100쪽을 30일에 나눠 하루 3~4쪽씩 새로 보고, 본 곳은 1·3·7·14·30일 뒤에 다시 나와요. 날이 갈수록 <b>새로 볼 곳 + 복습</b>이라 할 일이 늘어요.</p>
-<p class="good">👍 외울 게 많은 과목 (단어, 조문, 암기 과목)</p></div>
+<p class="ex">100쪽을 30일에 나눠 하루 3~4쪽씩 새로 보고, 본 곳은 1·3·7·14·30일 뒤에 다시 나와요. 날이 갈수록 <b>새로 볼 곳 + 복습</b>이라 할 일이 늘어요.</p>
+<p class="good">👍 외울 게 많은 과목 (단어, 조문, 암기 과목)</p></div>
 
 <div class="card mth" id="hCustom"><span class="mtag">방식 4</span><h2>직접 설정</h2>
-<p>회독마다 값을 내가 정해요. 숫자를 <span style="white-space:nowrap"><b>-</b>로</span> 이어서 적어요.</p>
+<p>회독마다 값을 내가 정해요. 숫자를 <b>-</b>로 이어서 적어요.</p>
 <div class="sk"><div class="skt">걸리는 일 수로</div><div><span class="code">20-10-5</span> → 1회독 20일, 2회독 10일, 3회독부터 5일씩</div></div>
 <div class="sk"><div class="skt">하루 분량으로</div><div><span class="code">1-2-4</span> → 하루 1개, 그다음 2개, 그다음부터 4개씩</div></div>
-<p class="ex">단어장 DAY 1~50을 하루 1개로 한 번 보고 그다음부터 하루 2개씩 → 하루 분량으로 <span class="code">1-2</span></p>
-<p class="good">👍 내 공부 속도를 이미 알 때</p></div>
+<p class="ex">단어장 DAY 1~50을 하루 1개로 한 번 보고, 그다음부터 하루 2개씩 → 하루 분량으로 <span class="code">1-2</span></p>
+<p class="good">👍 내 공부 속도를 이미 알 때</p></div>
 
 <div class="card"><h2>✅ 매일 쓰는 법</h2><ul class="hl">
-<li>일일 학습 계획 탭에서 오늘 볼 곳의 동그라미를 눌러 체크해요.</li>
-<li>못 한 날이 있으면 <b>밀린 일정 가져오기</b>로 오늘로 옮겨요.</li>
-<li>달력의 <b>진한 점</b>은 끝낸 계획, <b>연한 점</b>은 남은 계획, <b>✓</b>는 그날 다 끝낸 날이에요.</li>
-<li>체크할수록 <b>내 방</b> 레벨이 올라 창밖이 겨울에서 봄으로 바뀌어요.</li></ul></div>
+<li><b>일일 학습 계획</b> 탭에서 오늘 볼 곳의 동그라미를 눌러 체크해요.</li>
+<li>못 한 날이 있으면 <b>밀린 일정 가져오기</b>로 오늘로 옮겨요.</li>
+<li>달력의 <b>진한 점</b>은 끝낸 계획, <b>연한 점</b>은 남은 계획, <b>✓</b>는 그날 다 끝낸 날이에요.</li>
+<li>체크할수록 <b>내 방</b> 레벨이 올라 창밖이 겨울에서 봄으로 바뀌어요.</li></ul></div>
 
 <div class="card"><h2>🔒 기록 지키기</h2><ul class="hl">
-<li>기록은 <b>이 폰 안에만</b> 저장돼요. 친구와 주소를 같이 써도 서로 안 보여요.</li>
-<li>아이폰은 <b>사파리 기록과 홈 화면 앱 기록이 따로</b>예요. 홈 화면에 추가해서 그 아이콘으로 쓰세요.</li>
-<li>폰을 바꾸기 전엔 회독 계획 짜기 탭 맨 아래 <b>기록 백업</b>에서 파일로 저장해요.</li></ul></div>
+<li>기록은 <b>이 폰 안에만</b> 저장돼요. 친구와 주소를 같이 써도 서로 안 보여요.</li>
+<li>아이폰은 <b>사파리 기록과 홈 화면 앱 기록이 따로</b>예요. 홈 화면에 추가해서 그 아이콘으로 쓰세요.</li>
+<li>폰을 바꾸기 전엔 <b>회독 계획 짜기</b> 탭 맨 아래 <b>기록 백업</b>에서 파일로 저장해요.</li></ul></div>
 </section>
 </main>
 <script>
@@ -566,7 +567,7 @@ var EX={x16:{shrink:'회독 주기가 8 → 4 → 2 → 1일 순서로 줄어요
 var GLUE_DEP=/^(수|것|때|데|곳|번|개|줄|만큼|뿐|쪽|일|분)/;
 var GLUE_PH=['회독 계획 짜기','일일 학습 계획','D-Day 설정','내 방','오늘 볼 곳','기록 백업','계획 생성','홈 화면'];
 function glue(t){
- t=String(t);GLUE_PH.forEach(function(p){if(t.indexOf(p)>=0)t=t.split(p).join(p.replace(/ /g,'\u00a0'))});
+ t=String(t);if(t.indexOf('¦')>=0)return t.replace(/ /g,'\u00a0').replace(/¦/g,' ');GLUE_PH.forEach(function(p){if(t.indexOf(p)>=0)t=t.split(p).join(p.replace(/ /g,'\u00a0'))});
  var w=t.split(' ');if(w.length<2)return t;
  for(var i=0;i<w.length-1;i++){
   var a=w[i],b=w[i+1],j=' ';
@@ -577,14 +578,14 @@ function glue(t){
  return o.replace(/ (\S{1,3})$/,' $1');          // 마지막 줄에 짧은 낱말 하나만 남지 않게
 }
 function glueTree(root){
- var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p)||!/[가-힣] [가-힣]/.test(n.nodeValue)?2:1}});
+ var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p)||n.parentNode.closest('.help')||!/[가-힣] [가-힣]|¦/.test(n.nodeValue)?2:1}});
  var n,a=[];while((n=tw.nextNode()))a.push(n);a.forEach(function(n){var g=glue(n.nodeValue);if(g!==n.nodeValue)n.nodeValue=g})}
 function keep(t){return glue(String(t).replace(/예: /g,'예: ').replace(/(\d+(?:회독|사이클)) (?=[\d하])/g,'$1 ').replace(/하루 (\d)/g,'하루 $1').replace(/ →/g,' →').replace(/ (\+\d+)/g,' $1').replace(/(\d+)(개|일|회독) (중|씩|뒤|후|째)/g,'$1$2 $3'))}
 function renderForm(){
  var bs=document.querySelectorAll('[data-act="method"]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-v')===S.method);
  var rs=document.getElementsByName('cyc');for(i=0;i<rs.length;i++)rs[i].checked=rs[i].value===S.cyc;
  $('#fCyc').classList.toggle('hide',S.method!=='x16');$('#fSimple').classList.toggle('hide',S.method!=='simple');$('#fCustom').classList.toggle('hide',S.method!=='custom');
- $('#explain').classList.toggle('hide',S.method!=='custom');$('#explain').textContent=keep(S.method==='custom'?customEx():'');var pv=planPreview();$('#plv').textContent=keep(pv||'📅 범위와 목표일을 넣으면 어떻게 짜이는지 여기서 미리 보여줘요.');$('#plv').classList.toggle('on',!!pv);
+ $('#explain').classList.toggle('hide',S.method!=='custom');$('#explain').textContent=keep(S.method==='custom'?customEx():'');var pv=planPreview();$('#plv').textContent=keep(pv||'📅 범위와 목표일을 넣으면¦어떻게 짜이는지¦여기서 미리 보여줘요.');$('#plv').classList.toggle('on',!!pv);
  [].forEach.call(document.querySelectorAll('[data-act="unit"],[data-act="rep"]'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===(b.getAttribute('data-act')==='unit'?S.unit:S.rep))});
  $('#seq').placeholder=S.unit==='per'?'예: 1-2-4 (1회독 하루 1개, 2회독 하루 2개…)':'예: 20-10-5-3 (1회독 20일, 2회독 10일…)';
  var h='';ORD.forEach(function(n){h+='<button data-act="wd" data-v="'+n+'" class="'+(S.wd.indexOf(n)>=0?'on':'')+'">'+DN[n]+'</button>'});$('#wd').innerHTML=h;
@@ -595,7 +596,7 @@ function renderForm(){
  $('#npHint').textContent=ep?'· '+ep.name:S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
  $('#genBtn').textContent=ep?'수정 저장':'계획 생성';[].forEach.call(document.querySelectorAll('.clr'),function(b){b.textContent=ep?'수정 취소':'입력 초기화'});
  var sc=parseStudyScope(S.f.scope),n=sc.items.length;
- $('#pv').textContent=!n?'입력 예시\n· 78 → 1~78 전체\n· 1~100p → 1쪽부터 100쪽\n· 1단원, 2단원, 3단원 → 3개 항목\n· 파트1(챕터6), 파트2(챕터5) → 6+5 = 11개 항목'
+ $('#pv').textContent=!n?'입력 예시\n· 78 → 1~78 전체\n· 1~100p → 1쪽부터 100쪽\n· 1단원, 2단원, 3단원 → 3개 항목\n· 파트1(챕터6), 파트2(챕터5)\n   → 6+5 = 11개 항목'
   :sc.list?'인식: 총 '+n+'개 항목\n· '+sc.desc.join('\n· ')
   :'인식: '+sc.pre+sc.a+'~'+sc.b+sc.unit+' (총 '+n+(sc.unit||'개')+')';
  var K=n?skipCount(sc,S.f.skip):0;
@@ -709,10 +710,10 @@ function roomState(){
  var st=h>=23||h<6?'sleep':n&&k===n?'done':k?'study':late?'sleep':'free';
  return{st:st,n:n,k:k,late:late}}
 /* 응원: '또봄' = 또 보면 내 것이 되고, 겨울 뒤엔 봄이 또 온다. 날마다 하나씩, 오늘 상태에 맞으면 그 말을 먼저 */
-var CHEER=['한 번 본 건 또 보면 내 것이 돼요. 그래서 또봄이에요.','겨울은 지나가고, 봄은 또 와요. 오늘도 한 칸만.','처음 볼 땐 낯설어도, 또 보면 반가워져요.','느려도 괜찮아요. 또 보면 돼요.','오늘 본 페이지가 시험장에서 또 반겨줄 거예요.','회독은 반복이 아니라, 봄을 앞당기는 일이에요.','시험이 끝나면 진짜 봄을 맞이해요. 조금만 더!'];
+var CHEER=['한 번 본 건¦또 보면 내 것이 돼요.¦그래서 또봄이에요.','겨울은 지나가고,¦봄은 또 와요.¦오늘도 한 칸만.','처음 볼 땐 낯설어도,¦또 보면 반가워져요.','느려도 괜찮아요.¦또 보면 돼요.','오늘 본 페이지가¦시험장에서¦또 반겨줄 거예요.','회독은 반복이 아니라,¦봄을 앞당기는 일이에요.','시험이 끝나면¦진짜 봄을 맞이해요.¦조금만 더!'];
 function cheerMsg(st){
- if(st.n&&st.k===st.n)return'오늘 분량 끝! 봄이 한 걸음 더 가까워졌어요. 🌸';
- if(st.late&&!st.k)return'밀린 건 괜찮아요. 봄은 또 오니까, 오늘 한 칸만 해봐요.';
+ if(st.n&&st.k===st.n)return'오늘 분량 끝!¦봄이 한 걸음 더¦가까워졌어요. 🌸';
+ if(st.late&&!st.k)return'밀린 건 괜찮아요.¦봄은 또 오니까,¦오늘 한 칸만 해봐요.';
  var t=today(),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%9973;return CHEER[h%CHEER.length]}
 function renderRoom(){
  if(!window.Room)return;
