@@ -71,6 +71,9 @@ input[type="checkbox"]:checked{background:var(--ac) url("data:image/svg+xml,%3Cs
 .opt{display:flex;gap:8px;align-items:flex-start;padding:8px 0}
 .opt input{width:20px;height:20px;margin-top:2px;flex:none}
 .opt small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.bk .warn{color:#e0567f;font-weight:600}
+.bk .btns{grid-template-columns:1fr 1fr}
+.bk .btns button{white-space:nowrap;padding-left:6px;padding-right:6px}
 .note{white-space:pre-line;font-size:13px;color:var(--sub);background:var(--bg);border-radius:10px;padding:9px 11px;margin-top:8px}
 #pv{white-space:pre-line}
 .badge{display:inline-block;background:var(--fill);color:var(--sub);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:500}
@@ -237,6 +240,11 @@ details.cy[open]{padding-bottom:8px}
 <div class="btns"><button class="pri clr" data-act="fclear" id="clrBtn" style="background:var(--fill);color:var(--tx)">입력 초기화</button><button class="pri" data-act="gen" id="genBtn">계획 생성</button></div><div class="note hide" id="msg"></div>
 </div></details>
 <div class="card"><h2>회독 진척도 요약</h2><div id="prog"></div></div>
+<div class="card bk"><h2>기록 백업</h2><div class="meta" id="bkT"></div>
+<div class="btns"><button class="pri" data-act="bksave">백업 저장하기</button><button class="pri" data-act="bkload" style="background:var(--fill);color:var(--tx)">백업 불러오기</button></div>
+<input type="file" id="bkF" hidden><div class="note hide" id="bkM"></div>
+<div class="note">기록은 이 폰 안에만 저장돼요. 폰을 바꾸거나 앱을 지우기 전에 백업 파일을 저장해두세요.
+저장한 파일은 카톡 나와의 채팅이나 드라이브에 올려두면 안전해요.</div></div>
 </section>
 
 <section id="vDaily" class="hide">
@@ -546,12 +554,33 @@ function renderRoom(){
  Room.sync({L:L,season:Math.min(5,L),into:X.xp-lvStart(L),need:lvStart(L+1)-lvStart(L),st:st.st,up:up,prevSeason:prev,hello:hello&&!up});
  save()}
 function render(){
- renderForm();renderProg();renderDaily();
+ renderForm();renderBk();renderProg();renderDaily();
  $('#vPlan').classList.toggle('hide',S.tab!=='plan');$('#vDaily').classList.toggle('hide',S.tab!=='daily');$('#vRoom').classList.toggle('hide',S.tab!=='room');
  $('#tPlan').classList.toggle('on',S.tab==='plan');$('#tDaily').classList.toggle('on',S.tab==='daily');$('#tRoomB').classList.toggle('on',S.tab==='room');renderRoom();
  var th=S.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
  $('#thBtn').textContent=th==='dark'?'☀️ 라이트':'🌙 다크';save();
 }
+/* ---------- 백업 ---------- */
+function renderBk(){var e=$('#bkT'),n=S.bk?Math.round((pd(today())-pd(S.bk))/864e5):-1,has=S.plans.length||S.tasks.length;
+ if(n<0)e.innerHTML=has?'<span class="warn">아직 백업한 적이 없어요.</span>':'아직 백업한 적이 없어요.';
+ else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+S.bk.replace(/-/g,'.')+')'+(n>=7&&has?' <span class="warn">· 새로 저장해둘 때예요.</span>':'')}
+function bkData(){var d={};for(var k in S)if(k!=='open'&&k!=='edit')d[k]=S[k];var c=null;try{c=JSON.parse(localStorage.getItem('ttobomChar'))}catch(e){}
+ return{app:'ttobom',v:1,at:new Date().toISOString(),data:d,char:c}}
+function bkSave(){var t=today(),o=bkData();o.data.bk=t;
+ var name='ttobom-backup-'+t+'.json',txt=JSON.stringify(o),blob=new Blob([txt],{type:'application/json'});
+ var done=function(){S.bk=t;save();renderBk();msg('#bkM','백업 파일을 만들었어요. ('+name+')\n카톡 나와의 채팅이나 드라이브, 파일 앱에 보관해두세요.')};
+ var dl=function(){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);done()};
+ var f=null;try{f=new File([blob],name,{type:'application/json'})}catch(e){}
+ var mob=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+ if(mob&&f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'또봄 플래너 백업'}).then(done,function(e){if(!e||e.name!=='AbortError')dl()})}
+ else dl()}
+function bkLoad(file){var r=new FileReader();r.onload=function(){var o=null;try{o=JSON.parse(r.result)}catch(e){}
+  if(!o||o.app!=='ttobom'||!o.data||!Array.isArray(o.data.plans)){msg('#bkM','또봄 백업 파일이 아니에요. 다른 파일을 골라주세요.');return}
+  var at=o.at?fmt(new Date(o.at)).replace(/-/g,'.'):'날짜 모름';
+  if(!confirm(at+'에 저장한 백업을 불러올까요?\n(계획 '+o.data.plans.length+'개)\n\n지금 이 폰에 있는 기록은 백업 내용으로 바뀌어요.'))return;
+  try{localStorage.setItem(KEY,JSON.stringify(o.data));if(o.char)localStorage.setItem('ttobomChar',JSON.stringify(o.char));sessionStorage.removeItem(OKEY);sessionStorage.setItem('ttobomBk','1')}catch(e){msg('#bkM','불러오지 못했어요. 저장 공간을 확인해주세요.');return}
+  location.reload()};
+ r.onerror=function(){msg('#bkM','파일을 읽지 못했어요.')};r.readAsText(file)}
 function msg(id,t){var e=$(id);e.textContent=keep(String(t).replace(/\n{2,}/g,'\n').replace(/^\n|\n$/g,''));e.classList.remove('hide')}
 function setOk(k,v){var a=k.split(':');
  if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
@@ -622,6 +651,8 @@ document.addEventListener('click',function(e){
  else if(a==='carry'){carry()}
  else if(a==='edit'){startEdit(id)}
  else if(a==='copy'){startEdit(id,true);msg('#msg','\''+(S.f.name.replace(/ \(복사\)$/,''))+'\' 설정을 불러왔어요.\n이름이나 범위를 바꾸고 계획 생성을 누르세요.')}
+ else if(a==='bksave'){bkSave();return}
+ else if(a==='bkload'){$('#bkF').value='';$('#bkF').click();return}
  else if(a==='fclear'){S.edit='';S.f=blankF();syncFields();syncStart();$('#msg').classList.add('hide')}
  if(a==='tab'||a==='dprev'||a==='dnext'||a==='tod')$('#dmsg').classList.add('hide');
  render();
@@ -632,6 +663,7 @@ document.addEventListener('change',function(e){
  else if(t.name==='cyc'){S.cyc=t.value;render()}
  else if(t.id==='sel'){S.sel=t.value||today();S.cm='';$('#dmsg').classList.add('hide');render()}
 });
+$('#bkF').addEventListener('change',function(){var f=this.files&&this.files[0];if(f)bkLoad(f)});
 $('#tx').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-act="addt"]').click()}});
 document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DETAILS'&&d.getAttribute('data-id')&&Date.now()-(window._rt||0)>400){S.open[d.getAttribute('data-id')]=d.open;save()}},true);
 ['name','scope','skip','start','days','rounds','target','seq'].forEach(function(k){
@@ -644,6 +676,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)refr
 load();S.ddEdit=false;S.dd=S.dd||{name:'',date:''};if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){} // 예전 백업 링크(#d=...) 흔적 제거
 S.sel=S.sel||today();syncFields();syncStart();$('#np').open=S.open.newplan===undefined?!S.plans.length:S.open.newplan;render();
+try{if(sessionStorage.getItem('ttobomBk')){sessionStorage.removeItem('ttobomBk');S.tab='plan';render();setTimeout(function(){$('#bkM').scrollIntoView({block:'center'})},100);msg('#bkM','백업을 불러왔어요. 계획 '+S.plans.length+'개가 돌아왔어요.')}}catch(e){}
 try{var cv=document.createElement('canvas');cv.width=cv.height=180;var cg=cv.getContext('2d');cg.fillStyle='#5b9bf0';cg.fillRect(0,0,180,180);cg.fillStyle='#fff';cg.beginPath();cg.arc(90,90,56,0,6.2832);cg.fill();cg.strokeStyle='#5b9bf0';cg.lineWidth=14;cg.lineCap='round';cg.lineJoin='round';cg.beginPath();cg.moveTo(64,92);cg.lineTo(82,110);cg.lineTo(118,70);cg.stroke();var lk=document.createElement('link');lk.rel='apple-touch-icon';lk.href=cv.toDataURL('image/png');document.head.appendChild(lk)}catch(e){}
 </script>
 <script>
