@@ -243,8 +243,9 @@ details.cy[open]{padding-bottom:8px}
 <div class="card bk"><h2>기록 백업</h2><div class="meta" id="bkT"></div>
 <div class="btns"><button class="pri" data-act="bksave">백업 저장하기</button><button class="pri" data-act="bkload" style="background:var(--fill);color:var(--tx)">백업 불러오기</button></div>
 <input type="file" id="bkF" hidden><div class="note hide" id="bkM"></div>
-<div class="note">기록은 이 폰 안에만 저장돼요. 폰을 바꾸거나 앱을 지우기 전에 백업 파일을 저장해두세요.
-저장한 파일은 카톡 나와의 채팅이나 드라이브에 올려두면 안전해요.</div></div>
+<div class="note">기록은 이 폰 안에만 저장돼요.
+폰을 바꾸거나 앱을 지우기 전에
+꼭 백업해두세요.</div></div>
 </section>
 
 <section id="vDaily" class="hide">
@@ -563,12 +564,12 @@ function render(){
 /* ---------- 백업 ---------- */
 function renderBk(){var e=$('#bkT'),n=S.bk?Math.round((pd(today())-pd(S.bk))/864e5):-1,has=S.plans.length||S.tasks.length;
  if(n<0)e.innerHTML=has?'<span class="warn">아직 백업한 적이 없어요.</span>':'아직 백업한 적이 없어요.';
- else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+S.bk.replace(/-/g,'.')+')'+(n>=7&&has?' <span class="warn">· 새로 저장해둘 때예요.</span>':'')}
+ else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+S.bk.replace(/-/g,'.')+')'+(n>=7&&has?'<br><span class="warn">새로 백업해둘 때예요.</span>':'')}
 function bkData(){var d={};for(var k in S)if(k!=='open'&&k!=='edit')d[k]=S[k];var c=null;try{c=JSON.parse(localStorage.getItem('ttobomChar'))}catch(e){}
  return{app:'ttobom',v:1,at:new Date().toISOString(),data:d,char:c}}
 function bkSave(){var t=today(),o=bkData();o.data.bk=t;
  var name='ttobom-backup-'+t+'.json',txt=JSON.stringify(o),blob=new Blob([txt],{type:'application/json'});
- var done=function(){S.bk=t;save();renderBk();msg('#bkM','백업 파일을 만들었어요. ('+name+')\n카톡 나와의 채팅이나 드라이브, 파일 앱에 보관해두세요.')};
+ var done=function(){S.bk=t;save();renderBk();msg('#bkM','백업 파일을 만들었어요.\n카톡이나 드라이브에 보관해두세요.')};
  var dl=function(){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);done()};
  var f=null;try{f=new File([blob],name,{type:'application/json'})}catch(e){}
  var mob=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
@@ -676,7 +677,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)refr
 load();S.ddEdit=false;S.dd=S.dd||{name:'',date:''};if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){} // 예전 백업 링크(#d=...) 흔적 제거
 S.sel=S.sel||today();syncFields();syncStart();$('#np').open=S.open.newplan===undefined?!S.plans.length:S.open.newplan;render();
-try{if(sessionStorage.getItem('ttobomBk')){sessionStorage.removeItem('ttobomBk');S.tab='plan';render();setTimeout(function(){$('#bkM').scrollIntoView({block:'center'})},100);msg('#bkM','백업을 불러왔어요. 계획 '+S.plans.length+'개가 돌아왔어요.')}}catch(e){}
+try{if(sessionStorage.getItem('ttobomBk')){sessionStorage.removeItem('ttobomBk');S.tab='plan';render();setTimeout(function(){$('#bkM').scrollIntoView({block:'center'})},100);msg('#bkM','백업을 불러왔어요.\n계획 '+S.plans.length+'개가 돌아왔어요.')}}catch(e){}
 try{var cv=document.createElement('canvas');cv.width=cv.height=180;var cg=cv.getContext('2d');cg.fillStyle='#5b9bf0';cg.fillRect(0,0,180,180);cg.fillStyle='#fff';cg.beginPath();cg.arc(90,90,56,0,6.2832);cg.fill();cg.strokeStyle='#5b9bf0';cg.lineWidth=14;cg.lineCap='round';cg.lineJoin='round';cg.beginPath();cg.moveTo(64,92);cg.lineTo(82,110);cg.lineTo(118,70);cg.stroke();var lk=document.createElement('link');lk.rel='apple-touch-icon';lk.href=cv.toDataURL('image/png');document.head.appendChild(lk)}catch(e){}
 </script>
 <script>

@@ -1,6 +1,6 @@
 // 화면(index.html)은 인터넷이 되면 항상 최신 버전을 받아 보여주고, 안 되면 저장해 둔 걸 보여줌
 // 아이콘 같은 나머지 파일은 저장본을 먼저 쓰고 뒤에서 갱신
-const C = 'planner-ad9a0527', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const C = 'planner-45647177', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
