@@ -6,7 +6,7 @@ for a, b in [("var KEY='ttobomV1'", "var KEY='ttobomBetaV1'"),
              ("var OKEY='ttobomOpen'", "var OKEY='ttobomBetaOpen'"),
              ("'ttobomChar'", "'ttobomBetaChar'"),
              ("localStorage.removeItem('studyPlannerV1')", "0"),
-             ('<h1>🌸 또봄 플래너</h1>', '<h1>🌸 또봄 플래너 <span style="font-size:12px;background:#e0507a;color:#fff;border-radius:6px;padding:2px 6px;vertical-align:4px">BETA</span></h1>')]:
+             ('<div class="meta" id="tdt"></div>', '<div class="meta"><span id="tdt"></span> <span style="font-size:11px;font-weight:700;background:#e0507a;color:#fff;border-radius:6px;padding:1px 6px">BETA</span></div>')]:
     n = src.count(a)
     assert n >= 1, a
     src = src.replace(a, b)
