@@ -71,6 +71,12 @@ input[type="radio"]{accent-color:var(--ac)}
 input[type="checkbox"]{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:1.5px solid var(--sub);border-radius:50%;background:transparent;flex:none}
 input[type="checkbox"]:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/72% no-repeat;border-color:var(--ac)}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.plv{margin-top:14px}.plv.on{background:var(--c1);color:var(--tx)}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mopt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:0}
+.mopt b{font-size:15px}.mopt .rec{margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#e0507a;border-radius:6px;padding:1px 6px;vertical-align:1px}
+.mopt small{display:block;color:var(--sub);font-size:13px;font-weight:400;margin-top:3px;line-height:1.5}
+.mopt.on{border-color:var(--ac);background:var(--c1);color:var(--tx)}.mopt.on b{color:var(--tx)}.mopt.on small{color:var(--tx)}
 .opt{display:flex;gap:8px;align-items:flex-start;padding:8px 0}
 .opt input{width:20px;height:20px;margin-top:2px;flex:none}
 .opt small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
@@ -227,7 +233,12 @@ details.cy[open]{padding-bottom:8px}
 <div class="note" id="pv"></div>
 <label class="f" for="skip">이미 공부한 만큼 (선택)</label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 78챕터 중 5챕터까지 봤으면 5">
 <label class="f">회독 방식</label>
-<div class="seg"><button data-act="method" data-v="simple">단순 회독</button><button data-act="method" data-v="forget">망각곡선</button><button data-act="method" data-v="x16">16-8-4-2-1</button><button data-act="method" data-v="custom">직접 설정</button></div>
+<div class="mlist">
+<button class="mopt" data-act="method" data-v="simple"><b>단순 회독</b><span class="rec">처음이면 추천</span><small>범위 전체를 정한 날 수에 나눠 한 번 보고, 목표일까지 또 반복해요.</small></button>
+<button class="mopt" data-act="method" data-v="forget"><b>망각곡선 복습</b><small>매일 새로운 곳을 보고, 그곳을 1·3·7·14·30일 뒤에 다시 복습해요.</small></button>
+<button class="mopt" data-act="method" data-v="x16"><b>점점 빠르게 (16-8-4-2-1)</b><small>처음엔 며칠에 걸쳐 꼼꼼히, 볼수록 짧게 여러 번 돌려요. 예: 8일 → 4일 → 2일 → 1일</small></button>
+<button class="mopt" data-act="method" data-v="custom"><b>직접 설정</b><small>회독마다 며칠 걸릴지, 하루에 몇 개 볼지 내가 정해요.</small></button>
+</div>
 <div class="note" id="explain" style="white-space:pre-line"></div>
 <div id="fCyc"><label class="f">회독 주기</label>
 <label class="opt"><input type="radio" name="cyc" value="shrink"><span><b>처음부터 빠르게 (8-4-2-1)</b><small>1회독 8일 → 4일 → 2일 → 1일, 이걸 반복</small></span></label>
@@ -242,6 +253,7 @@ details.cy[open]{padding-bottom:8px}
 <label class="f">회독 진행 요일</label>
 <div class="wd" id="wd"></div>
 <div class="seg" style="margin-top:6px"><button data-act="pre" data-v="all" id="pAll">주간</button><button data-act="pre" data-v="week" id="pWk">주중</button></div>
+<div class="note plv" id="plv"></div>
 <div class="btns"><button class="pri clr" data-act="fclear" id="clrBtn" style="background:var(--fill);color:var(--tx)">입력 초기화</button><button class="pri" data-act="gen" id="genBtn">계획 생성</button></div><div class="note hide" id="msg"></div>
 </div></details>
 <div class="card"><h2>회독 진척도 요약</h2><div id="prog"></div></div>
@@ -297,7 +309,7 @@ function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return fmt(d)}
 function dday(t){if(!t)return'';var n=Math.round((pd(t)-pd(today()))/864e5);return n===0?'D-Day':n>0?'D-'+n:'D+'+(-n)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function posInt(v){v=String(v==null?'':v).trim();return /^\d+$/.test(v)&&+v>=1?+v:0}
-var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'x16',cyc:'shrink',unit:'day',rep:'last',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}};
+var S={plans:[],tasks:[],wd:[1,2,3,4,5,6,0],method:'simple',cyc:'shrink',unit:'day',rep:'last',theme:'',tab:'plan',open:{},sel:today(),dd:{name:'',date:''},f:{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}};
 function load(){try{0}catch(e){}try{var j=JSON.parse(localStorage.getItem(KEY));if(j)for(var k in j)S[k]=j[k]}catch(e){}delete S.main;S.open={};try{S.open=JSON.parse(sessionStorage.getItem(OKEY))||{}}catch(e){}}
 // 펼침 상태는 앱을 완전히 닫으면 초기화되도록 sessionStorage에만 둔다
 var OKEY='ttobomBetaOpen';
@@ -405,6 +417,29 @@ function genNote(p){ // 생성 결과에서 사용자가 알아야 할 점
  if(R&&last.r<R)n.push('기간이 부족해 목표 '+R+'회독 중 '+last.r+'회독까지만 들어가요.');
  return n}
 
+function formPlan(){ // 지금 입력한 값으로 계획을 미리 만들어 봄(저장 안 함). 값이 모자라면 null
+ var f=S.f,t=f.start||today(),sc=parseStudyScope(f.scope);
+ if(!sc.items.length||!f.target||f.target<t||f.target>addD(t,MAX_DAYS-1)||!S.wd.length)return null;
+ var K=skipCount(sc,f.skip);if(K<0)return null;
+ if(S.method==='custom'&&!parseSeq(f.seq))return null;if(S.method==='simple'&&!posInt(f.days))return null;
+ var p={scope:f.scope,method:S.method,cyc:S.cyc,seq:f.seq,unit:S.unit,rep:S.rep,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
+ p.s=build(p);return p.s.length?p:null}
+function perDay(a,b){return a===b?'하루 '+a+'개':'하루 '+a+'~'+b+'개'}
+function planPreview(){
+ var p=formPlan();if(!p)return'';
+ var o=['📅 이렇게 짜여요'];
+ if(p.method==='forget'){
+  var L=p.s.filter(function(x){return x.r===0}),sz=L.map(function(x){return x.i[1]-x.i[0]});
+  o.push('· 새로 보기: '+md(L[0].d)+'~'+md(L[L.length-1].d)+', '+L.length+'일 ('+perDay(Math.min.apply(0,sz),Math.max.apply(0,sz))+')');
+  o.push('· 복습: 본 곳을 1·3·7·14·30일 뒤에 다시');
+  o.push('총 '+p.s.length+'개 일정');return o.join('\n')}
+ var by={};p.s.forEach(function(x){(by[x.r]=by[x.r]||[]).push(x)});
+ var rs=Object.keys(by).map(Number).sort(function(a,b){return a-b});
+ rs.slice(0,4).forEach(function(r){var a=by[r],sz=a.map(function(x){return x.i[1]-x.i[0]});
+  o.push('· '+r+'회독: '+(a.length>1?md(a[0].d)+'~'+md(a[a.length-1].d):md(a[0].d))+', '+a.length+'일 ('+perDay(Math.min.apply(0,sz),Math.max.apply(0,sz))+')'+(a[0].z?' · 압축':''))});
+ if(rs.length>4)o.push('· … 목표일까지 총 '+rs.length+'회독');
+ else o.push('목표일까지 총 '+rs.length+'회독');
+ return o.join('\n')}
 function customEx(){ // 입력한 값으로 실제 회독 길이를 한 줄씩 미리 보여줌
  var per=S.unit==='per',L=parseSeq(S.f.seq),sc=parseStudyScope(S.f.scope),N=sc.items.length,K=N?Math.max(0,skipCount(sc,S.f.skip)):0;
  var how=per?'회독마다 하루에 볼 개수를 이어 적어요.\n예: 1-2-4 → 하루 1개, 2개, 4개\n예: 1-1-3 → 하루 1개 두 번, 그다음 3개씩'
@@ -424,7 +459,7 @@ function renderForm(){
  var bs=document.querySelectorAll('[data-act="method"]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-v')===S.method);
  var rs=document.getElementsByName('cyc');for(i=0;i<rs.length;i++)rs[i].checked=rs[i].value===S.cyc;
  $('#fCyc').classList.toggle('hide',S.method!=='x16');$('#fSimple').classList.toggle('hide',S.method!=='simple');$('#fCustom').classList.toggle('hide',S.method!=='custom');
- $('#explain').textContent=keep(S.method==='x16'?EX.x16[S.cyc]:S.method==='custom'?customEx():EX[S.method]);
+ $('#explain').classList.toggle('hide',S.method!=='custom');$('#explain').textContent=keep(S.method==='custom'?customEx():'');var pv=planPreview();$('#plv').textContent=keep(pv||'📅 범위와 목표일을 넣으면 어떻게 짜이는지 여기서 미리 보여줘요.');$('#plv').classList.toggle('on',!!pv);
  [].forEach.call(document.querySelectorAll('[data-act="unit"],[data-act="rep"]'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===(b.getAttribute('data-act')==='unit'?S.unit:S.rep))});
  $('#seq').placeholder=S.unit==='per'?'예: 1-2-4 (1회독 하루 1개, 2회독 하루 2개…)':'예: 20-10-5-3 (1회독 20일, 2회독 10일…)';
  var h='';ORD.forEach(function(n){h+='<button data-act="wd" data-v="'+n+'" class="'+(S.wd.indexOf(n)>=0?'on':'')+'">'+DN[n]+'</button>'});$('#wd').innerHTML=h;
@@ -600,7 +635,7 @@ function msg(id,t){var e=$(id);e.textContent=keep(String(t).replace(/\n{2,}/g,'\
 function setOk(k,v){var a=k.split(':');
  if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
  else S.tasks.forEach(function(t){if(String(t.id)===a[1])t.ok=v})}
-function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
+function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''};S.wd=[1,2,3,4,5,6,0];S.method='simple';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
 function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}}
 function editPlan(){if(!S.edit)return null;for(var i=0;i<S.plans.length;i++)if(S.plans[i].id===S.edit)return S.plans[i];S.edit='';return null}
 function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같은 회독에서 다 끝낸 범위면 완료로 둠. 범위 자체가 바뀌면 -1
