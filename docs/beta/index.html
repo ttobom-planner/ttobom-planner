@@ -26,6 +26,8 @@ body{text-wrap:pretty;margin:0;background:var(--bg);color:var(--tx);font:15px/1.
 main{max-width:640px;margin:0 auto;padding:36px 16px 40px} /* 위쪽은 아이폰 상단 흐림 영역에 제목이 걸리지 않게 넉넉히 */
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
 header h1,header button{white-space:nowrap}
+@media (max-width:380px){header h1{font-size:20px}header button.sm{padding:5px 8px}header>span{gap:4px!important}}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:20;pointer-events:none}
 header .meta{margin-top:2px}
 h1{-webkit-user-select:none;user-select:none;font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0}
 h2{font-size:15px;font-weight:600;margin:0 0 12px}
@@ -78,11 +80,16 @@ input[type="checkbox"]:checked{background:var(--ac) url("data:image/svg+xml,%3Cs
 .help .ex{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:13px}
 .help .good{font-size:13px;color:var(--sub)}
 .help ol.hs,.help ul.hl{margin:0;padding-left:20px;font-size:14px;line-height:1.65}.help li{margin-bottom:6px}
-.hb{display:flex;gap:3px;align-items:center;margin:4px 0 10px}.hb i{font-style:normal;height:24px;border-radius:6px;background:var(--k1);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;white-space:nowrap;overflow:hidden;min-width:6px}.hb span{color:var(--sub);font-weight:700;padding-left:2px}
+.hb{display:flex;gap:3px;align-items:center;margin:4px 0 10px}.hb i{font-style:normal;height:24px;border-radius:6px;background:var(--c0);color:var(--tx);font-size:11px;font-weight:700;display:grid;place-items:center;white-space:nowrap;overflow:hidden;min-width:6px}.hb span{color:var(--sub);font-weight:700;padding-left:2px}
+.xt{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px;margin:2px 0 8px}
+.xt th,.xt td{background:var(--c0);padding:7px 8px;text-align:left;white-space:nowrap}
+.xt th{border-radius:8px 0 0 8px;font-weight:700}.xt td:last-child{border-radius:0 8px 8px 0}
+.sk{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:13px;line-height:1.65}.sk>div{margin-top:3px}.sk .meta{margin:4px 0 0;font-size:12px}
 .tl{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--sub);margin:4px 0 10px}.tl span{background:var(--c0);color:var(--tx);border-radius:6px;padding:3px 7px;font-weight:600}
 .help .code{font-family:ui-monospace,Menlo,monospace;background:var(--fill);border-radius:6px;padding:1px 6px;font-size:13px}
 .ht{border-collapse:collapse;font-size:14px;margin-bottom:10px;width:100%}.ht td{padding:5px 0;vertical-align:middle}.ht td:first-child{padding-right:10px;white-space:nowrap}
 #hlpBtn.on{background:var(--tx);color:var(--card)}
+.f .more{font-size:12px;font-weight:600;color:var(--ac);cursor:pointer}
 .mopt .more{display:inline-block;margin-top:5px;font-size:12px;font-weight:600;color:var(--ac)}
 .gbox{background:var(--c1);border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-size:14px;line-height:1.6;white-space:pre-line}
 .gbox button{margin-top:8px;background:var(--card)}
@@ -236,7 +243,7 @@ details.cy[open]{padding-bottom:8px}
 #vRoom .pv .dirs button{min-height:0}
 .tabs button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6f9c;margin-left:4px;vertical-align:2px}
 </style></head><body><main>
-<header><div><h1>🌸 또봄 플래너</h1><div class="meta"><span id="tdt"></span> <span style="font-size:11px;font-weight:700;background:#e0507a;color:#fff;border-radius:6px;padding:1px 6px">BETA</span></div></div><span style="display:flex;gap:6px"><button class="sm" data-act="tab" data-v="help" id="hlpBtn">사용법</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
+<header><div><h1>🌸 또봄 플래너</h1><div class="meta"><span id="tdt"></span> <span style="font-size:11px;font-weight:700;background:#e0507a;color:#fff;border-radius:6px;padding:1px 6px">BETA</span></div></div><span style="display:flex;gap:6px"><button class="sm" data-act="tab" data-v="help" id="hlpBtn">사용법</button><button class="sm del" id="rstBtn" data-act="reset">초기화</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
 <div class="card iost hide" id="iosTip"><b>📌 홈 화면에 추가해서 쓰세요</b><p>사파리에서 쓴 기록과 홈 화면 앱의 기록은 따로 저장돼요. 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르고, 앞으로는 그 아이콘으로 열어요.</p><button class="sm" data-act="iosx">알겠어요</button></div><div id="hero"></div><div class="tabs"><button data-act="tab" data-v="plan" id="tPlan">회독 계획 짜기</button><button data-act="tab" data-v="daily" id="tDaily">일일 학습 계획</button><button data-act="tab" data-v="room" id="tRoomB">내 방</button></div>
 
 <section id="vPlan">
@@ -245,7 +252,7 @@ details.cy[open]{padding-bottom:8px}
 <label class="f" for="name" style="margin-top:0">계획 이름</label><input id="name" placeholder="예: 행정법 기본서">
 <label class="f" for="scope">공부 범위</label><textarea id="scope" placeholder="예: 78 또는 1~100p 또는 1단원, 2단원 또는 파트1(챕터6), 파트2(챕터5)"></textarea>
 <div class="note" id="pv"></div>
-<label class="f" for="skip">이미 공부한 만큼 (선택)</label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 78챕터 중 5챕터까지 봤으면 5">
+<label class="f" for="skip">이미 공부한 만큼 (선택) <span class="more" data-act="help" data-v="hSkip">자세히 ›</span></label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="처음부터면 비워두세요. 예: 5강까지 들었으면 5">
 <label class="f">회독 방식</label>
 <div class="mlist">
 <button class="mopt" data-act="method" data-v="simple"><b>단순 회독</b><span class="rec">처음이면 추천</span><small>범위 전체를 정한 날 수에 나눠 한 번 보고, 목표일까지 또 반복해요.</small><span class="more" data-act="help" data-v="hSimple">자세히 보기 ›</span></button>
@@ -332,10 +339,15 @@ details.cy[open]{padding-bottom:8px}
 <p class="good">👍 처음 공부하는 과목, 매일 일정한 양을 보고 싶을 때</p></div>
 
 <div class="card" id="hX16"><h2>점점 빠르게 (16-8-4-2-1)</h2>
-<p>처음엔 여러 날에 걸쳐 천천히 꼼꼼히 보고, 볼수록 기간을 반씩 줄여서 빠르게 훑어요. 숫자는 <b>한 번 다 보는 데 걸리는 날 수</b>예요.</p>
-<div class="hb"><i style="flex:8">8일</i><i style="flex:4">4</i><i style="flex:2">2</i><i style="flex:1"></i><i style="flex:8">8일</i><i style="flex:4">4</i><i style="flex:2">2</i><i style="flex:1"></i><span>…</span></div>
-<p class="ex">처음 8일은 하루 12~13쪽, 다음 4일은 하루 25쪽, 2일은 하루 50쪽, 마지막 1일은 100쪽을 한 번에 훑어요. 이렇게 15일에 4번 보고, 목표일까지 반복해서 <b>40일이면 약 10번</b> 봐요.</p>
-<p><b>처음부터 빠르게 (8-4-2-1)</b>: 위처럼 8일부터 시작<br><b>처음만 천천히 (16-8-4-2-1)</b>: 맨 처음 한 번만 16일에 걸쳐 보고, 그다음부터 <span style="white-space:nowrap">8-4-2-1</span></p>
+<p>같은 범위를 <b>볼수록 더 짧은 기간에</b> 다시 보는 방법이에요. 처음엔 이해하느라 오래 걸리지만, 두 번째부터는 아는 내용이라 금방 읽히거든요.</p>
+<p class="meta">100쪽 책이라면 이렇게 봐요. 갈수록 하루에 보는 양이 늘고, 기간은 반씩 줄어요.</p>
+<table class="xt"><tr><th>1회독</th><td>8일</td><td>하루 12~13쪽</td></tr>
+<tr><th>2회독</th><td>4일</td><td>하루 25쪽</td></tr>
+<tr><th>3회독</th><td>2일</td><td>하루 50쪽</td></tr>
+<tr><th>4회독</th><td>1일</td><td>하루 100쪽</td></tr></table>
+<p class="ex"><b>15일 만에 4번</b> 보고, 시험날까지 이걸 계속 반복해요. 40일이면 약 10번 봐요.</p>
+<p><b>처음부터 빠르게 (8-4-2-1)</b><br>위 표처럼 8일부터 시작해요.</p>
+<p><b>처음만 천천히 (16-8-4-2-1)</b><br>완전히 처음 보는 책이면, 맨 처음 한 번만 16일에 걸쳐 보고 그다음부터 위 표처럼 돌려요.</p>
 <p class="good">👍 한 번 이상 본 과목, 짧게 여러 번 돌리고 싶을 때</p></div>
 
 <div class="card" id="hForget"><h2>망각곡선 복습</h2>
@@ -353,7 +365,23 @@ details.cy[open]{padding-bottom:8px}
 
 <div class="card"><h2>공부 범위 쓰는 법</h2>
 <table class="ht"><tr><td><span class="code">78</span></td><td>1~78 (78개)</td></tr><tr><td><span class="code">1~300p</span></td><td>1~300쪽</td></tr><tr><td><span class="code">2단원~5단원</span></td><td>2~5단원 (4개)</td></tr><tr><td><span class="code">1단원, 2단원</span></td><td>2개</td></tr><tr><td><span class="code">파트1(챕터6), 파트2(챕터5)</span></td><td>11개</td></tr></table>
-<p class="meta">쓰면 바로 아래에 '인식: …'으로 어떻게 읽었는지 보여줘요. <b>이미 공부한 만큼</b>에 5를 쓰면 1회독은 6부터, 2회독부터는 전체를 봐요.</p></div>
+<p class="meta">쓰면 바로 아래에 '인식: …'으로 어떻게 읽었는지 보여줘요.</p></div>
+
+<div class="card" id="hSkip"><h2>이미 공부한 만큼 (선택)</h2>
+<p>계획을 세우기 전에 <b>이미 앞부분을 공부했을 때</b>만 적어요. 처음부터 시작이면 비워두면 돼요.</p>
+<p>적으면 <b>1회독은 아직 안 본 곳부터</b> 시작하고, <b>2회독부터는 처음부터 전체</b>를 봐요.</p>
+<div class="sk"><b>예 1) 강의</b>
+<div>공부 범위 <span class="code">1~20강</span>, 5강까지 들었어요 → <span class="code">5</span></div>
+<div>· 1회독: <b>6강~20강</b> (안 본 곳만)<br>· 2회독부터: <b>1강~20강</b> 전체</div></div>
+<div class="sk"><b>예 2) 쪽수</b>
+<div>공부 범위 <span class="code">50~100p</span>, 70쪽까지 봤어요 → <span class="code">70</span></div>
+<div>· 1회독: <b>71~100p</b><br>· 2회독부터: <b>50~100p</b> 전체</div>
+<p class="meta">쪽수·강 번호처럼 숫자 범위면 <b>마지막으로 본 번호</b>를 적어요.</p></div>
+<div class="sk"><b>예 3) 묶음 범위</b>
+<div>공부 범위 <span class="code">파트1(챕터6), 파트2(챕터5)</span>, 앞에서 3개(파트1 챕터1~3)를 봤어요 → <span class="code">3</span></div>
+<div>· 1회독: <b>파트1 챕터4 ~ 파트2 챕터5</b><br>· 2회독부터: 전체 11개</div>
+<p class="meta">쉼표로 나눈 범위면 <b>앞에서부터 몇 개</b>를 봤는지 적어요.</p></div>
+<p class="good">망각곡선 방식이면 이미 본 곳은 새로 보지 않고 <b>복습 일정으로만</b> 넣어요.</p></div>
 
 <div class="card"><h2>매일 쓰는 법</h2><ul class="hl">
 <li>일일 학습 계획 탭에서 오늘 볼 곳의 동그라미를 눌러 체크해요.</li>
@@ -366,8 +394,6 @@ details.cy[open]{padding-bottom:8px}
 <li>아이폰은 <b>사파리에서 쓴 기록과 홈 화면 앱 기록이 따로</b> 저장돼요. 홈 화면에 추가해서 그 아이콘으로 쓰세요.</li>
 <li>폰을 바꾸기 전엔 <b>회독 계획 짜기</b> 탭 맨 아래 <b>기록 백업</b>에서 파일로 저장해요.</li></ul></div>
 
-<div class="card"><h2>설정</h2><p class="meta">모든 계획과 기록을 지우고 처음 상태로 돌려요. 되돌릴 수 없어요.</p>
-<button class="sm del" id="rstBtn" data-act="reset">전체 초기화</button></div>
 </section>
 </main>
 <script>
@@ -481,7 +507,7 @@ function genNote(p){ // 생성 결과에서 사용자가 알아야 할 점
  if(K)n.push(p.method==='forget'?skipLabel(sc,K)+'까지는 복습만 배정했어요.':'1회독은 '+rest1(sc,K)+', 2회독부터 전체예요.');
  if(p.method==='forget'){
   var L=p.s.filter(function(x){return x.r===0}).length,cut=L*FORGET.length-(p.s.length-L);
-  if(L<30)n.push('진행 가능한 날이 '+L+'일이라 학습을 '+L+'일에 나눴어요.');
+  if(L<30&&studyDays(p).length<30)n.push('진행 가능한 날이 '+L+'일이라 학습을 '+L+'일에 나눴어요.');
   if(cut>0)n.push('목표일 이후로 넘어가는 복습 '+cut+'개는 빠졌어요.');
   return n}
  var last=p.s[p.s.length-1];
@@ -538,7 +564,7 @@ function renderForm(){
  var h='';ORD.forEach(function(n){h+='<button data-act="wd" data-v="'+n+'" class="'+(S.wd.indexOf(n)>=0?'on':'')+'">'+DN[n]+'</button>'});$('#wd').innerHTML=h;
  var w=S.wd.slice().sort().join();$('#pAll').classList.toggle('on',S.wd.length===7);$('#pWk').classList.toggle('on',w==='1,2,3,4,5');
  $('#dd').textContent=S.f.target?dday(S.f.target):'';
- $('#rstBtn').textContent=pend==='reset'?'한 번 더 누르면 다 지워져요':'전체 초기화';
+ $('#rstBtn').textContent=pend==='reset'?'정말?':'초기화';
  var ep=editPlan();$('#npT').textContent=ep?'계획 수정':'새 계획';$('#np').classList.toggle('editing',!!ep);
  $('#npHint').textContent=ep?'· '+ep.name:S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
  $('#genBtn').textContent=ep?'수정 저장':'계획 생성';[].forEach.call(document.querySelectorAll('.clr'),function(b){b.textContent=ep?'수정 취소':'입력 초기화'});
@@ -681,7 +707,7 @@ function render(){
  $('#vPlan').classList.toggle('hide',S.tab!=='plan');$('#vDaily').classList.toggle('hide',S.tab!=='daily');$('#vRoom').classList.toggle('hide',S.tab!=='room');$('#vHelp').classList.toggle('hide',S.tab!=='help');$('#hlpBtn').classList.toggle('on',S.tab==='help');
  $('#tPlan').classList.toggle('on',S.tab==='plan');$('#tDaily').classList.toggle('on',S.tab==='daily');$('#tRoomB').classList.toggle('on',S.tab==='room');renderRoom();
  var th=S.theme||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
- $('#thBtn').textContent=th==='dark'?'☀️ 라이트':'🌙 다크';save();
+ $('#thBtn').textContent=th==='dark'?'☀️':'🌙';$('#thBtn').setAttribute('aria-label',th==='dark'?'라이트 모드':'다크 모드');save();
 }
 /* ---------- 백업 ---------- */
 function renderBk(){var e=$('#bkT'),n=S.bk?Math.round((pd(today())-pd(S.bk))/864e5):-1,has=S.plans.length||S.tasks.length;
