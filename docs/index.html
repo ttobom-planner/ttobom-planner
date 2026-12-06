@@ -261,9 +261,9 @@ details.cy[open]{padding-bottom:8px}
 <details class="card np" id="np" data-id="newplan"><summary><span id="npT">새 계획</span> <span class="meta" id="npHint"></span></summary><div class="in">
 <div class="ftop"><button class="sm clr" data-act="fclear">입력 초기화</button></div>
 <label class="f" for="name" style="margin-top:0">계획 이름</label><input id="name" placeholder="예: 행정법 기본서">
-<label class="f" for="scope">공부 범위</label><textarea id="scope" placeholder="예: 78 또는 1~100p 또는 1단원, 2단원 또는 파트1(챕터6), 파트2(챕터5)"></textarea>
+<label class="f" for="scope">공부 범위 <span class="more" data-act="help" data-v="hScope">자세히 보기 ›</span></label><textarea id="scope" placeholder="예: 78 또는 1~100p 또는 1단원, 2단원 또는 파트1(챕터6), 파트2(챕터5)"></textarea>
 <div class="note" id="pv"></div>
-<label class="f" for="skip">이미 공부한 만큼 (선택) <span class="more" data-act="help" data-v="hSkip">자세히 ›</span></label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="처음부터면 비워두세요. 예: 5강까지 들었으면 5">
+<label class="f" for="skip">어디까지 봤나요? (선택) <span class="more" data-act="help" data-v="hSkip">자세히 보기 ›</span></label><input id="skip" type="number" inputmode="numeric" min="1" step="1" placeholder="처음부터면 비워두세요. 예: 5강까지 들었으면 5">
 <label class="f">회독 방식</label>
 <div class="mlist">
 <button class="mopt" data-act="method" data-v="simple"><b>단순 회독</b><span class="rec">처음이면 추천</span><small>범위 전체를 정한 날 수에 나눠 한 번 보고, 목표일까지 또 반복해요.</small><span class="more" data-act="help" data-v="hSimple">자세히 보기 ›</span></button>
@@ -339,12 +339,12 @@ details.cy[open]{padding-bottom:8px}
 <li><b>회독 계획 짜기</b> 탭에서 공부 범위, 회독 방식, 목표일을 넣고 <b>계획 생성</b>을 눌러요.</li>
 <li>매일 <b>일일 학습 계획</b> 탭에서 오늘 볼 곳을 체크해요.</li></ol></div>
 
-<div class="card"><h2>✏️ 공부 범위 쓰는 법</h2>
+<div class="card" id="hScope"><h2>✏️ 공부 범위 쓰는 법</h2>
 <p>숫자, 쪽수, 단원 이름 등 편하게 적으면 알아서 나눠요.</p>
 <div class="hrw"><div><span class="code">78</span> <span class="ar">→</span> 1~78 (78개)</div><div><span class="code">1~300p</span> <span class="ar">→</span> 1~300쪽</div><div><span class="code">2단원~5단원</span> <span class="ar">→</span> 2~5단원 (4개)</div><div><span class="code">총론, 각론</span> <span class="ar">→</span> 2개</div><div><span class="code">파트1(챕터6), 파트2(챕터5)</span> <span class="ar">→</span> 11개</div></div>
 <p class="tipx">적으면 입력칸 바로 아래에 <b>'인식: …'</b>으로 어떻게 읽었는지 보여줘요.</p></div>
 
-<div class="card" id="hSkip"><h2>⏩ 이미 공부한 만큼 (선택)</h2>
+<div class="card" id="hSkip"><h2>⏩ 어디까지 봤나요? (선택)</h2>
 <p>계획을 세우기 전에 <b>앞부분을 이미 봤을 때만</b> 적어요. 처음부터라면 비워두세요.</p>
 <p>적으면 <b>1회독은 안 본 곳부터</b>, <b>2회독부터는 전체</b>를 봐요.</p>
 <div class="sk"><div class="skt">예 1 · 강의</div>
@@ -602,7 +602,7 @@ function renderForm(){
   :'인식: '+sc.pre+sc.a+'~'+sc.b+sc.unit+' (총 '+n+(sc.unit||'개')+')';
  var K=n?skipCount(sc,S.f.skip):0;
  if(K>0)$('#pv').textContent+='\n공부한 범위: '+lab(sc,[0,K])+' → 1회독은 '+rest1(sc,K)+(S.method==='forget'?' (공부한 부분은 복습만)':'');
- else if(K===-1)$('#pv').textContent+='\n이미 공부한 만큼은 '+(sc.list?'1~'+(n-1)+' 사이 개수':sc.pre+sc.a+'~'+(sc.b-1)+sc.unit+' 사이 번호')+'로 입력해 주세요.';
+ else if(K===-1)$('#pv').textContent+='\n어디까지 봤는지는 '+(sc.list?'1~'+(n-1)+' 사이 개수':sc.pre+sc.a+'~'+(sc.b-1)+sc.unit+' 사이 번호')+'로 입력해 주세요.';
  else if(K===-2)$('#pv').textContent+='\n전체를 이미 공부했다면 비워두세요. 1회독부터 전체로 짜요.';
  $('#pv').textContent=keep($('#pv').textContent);
 }
@@ -786,7 +786,7 @@ function generate(){
  if(f.target<t)return msg('#msg','목표일은 시작일보다 뒤여야 해요.');
  if(f.target>addD(t,MAX_DAYS-1))return msg('#msg','시작일부터 10년 이내로 목표일을 정해 주세요.');
  if(!S.wd.length)return msg('#msg','진행 요일을 하나 이상 선택해 주세요.');
- var K=skipCount(sc,f.skip);if(K===-1)return msg('#msg','이미 공부한 만큼은 공부 범위 안의 숫자로 적어 주세요.');if(K===-2)return msg('#msg','이미 전체를 공부했다고 적었어요. 처음부터 회독하려면 비워 주세요.');
+ var K=skipCount(sc,f.skip);if(K===-1)return msg('#msg','어디까지 봤는지는 공부 범위 안의 숫자로 적어 주세요.');if(K===-2)return msg('#msg','이미 전체를 공부했다고 적었어요. 처음부터 회독하려면 비워 주세요.');
  if(S.method==='custom'&&!parseSeq(f.seq))return msg('#msg','회독마다 값을 숫자로 입력해 주세요. 예: 20-10-5');
  if(S.method==='simple'){
   if(!posInt(f.days))return msg('#msg','1회독 일 수는 1 이상의 정수로 입력해 주세요.');
