@@ -8,17 +8,17 @@
 /* ---------- 색상 토큰 ---------- */
 :root{
  --bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--sub:#86868b;--line:#e5e5ea;--ac:#5b9bf0;--fill:#f2f2f5;
- --c0:#fdeaea;--c1:#e6f0fd;--c2:#fff6d9;--c3:#e3f6ea;--c4:#eeeef0;
- --k0:#ec8f8f;--k1:#6fa3ea;--k2:#e3b93f;--k3:#5cb985;--k4:#a1a1a6;
+ --c0:#fdeaea;--c1:#e6f0fd;--c2:#fff6d9;--c3:#e3f6ea;--c4:#eeeef0;--c5:#f1ebfd;--c6:#fdeedd;--c7:#dcf3f4;
+ --k0:#ec8f8f;--k1:#6fa3ea;--k2:#e3b93f;--k3:#5cb985;--k4:#a1a1a6;--k5:#a88be6;--k6:#ef9f57;--k7:#45b8bd;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --bg:#0b0b0c;--card:#1c1c1e;--tx:#f5f5f7;--sub:#98989f;--line:#2c2c2e;--ac:#5f9cf2;--fill:#2a2a2d;
- --c0:#3a2428;--c1:#212f45;--c2:#3b3420;--c3:#1f3328;--c4:#2c2c2e;
- --k0:#e58a8a;--k1:#7aa7ee;--k2:#e6c259;--k3:#62c48d;--k4:#8e8e93;color-scheme:dark}}
+ --c0:#3a2428;--c1:#212f45;--c2:#3b3420;--c3:#1f3328;--c4:#2c2c2e;--c5:#2c2540;--c6:#3a2c1e;--c7:#1d3436;
+ --k0:#e58a8a;--k1:#7aa7ee;--k2:#e6c259;--k3:#62c48d;--k4:#8e8e93;--k5:#b39af0;--k6:#f2ab6b;--k7:#5cc8cc;color-scheme:dark}}
 :root[data-theme="dark"]{
  --bg:#0b0b0c;--card:#1c1c1e;--tx:#f5f5f7;--sub:#98989f;--line:#2c2c2e;--ac:#5f9cf2;--fill:#2a2a2d;
- --c0:#3a2428;--c1:#212f45;--c2:#3b3420;--c3:#1f3328;--c4:#2c2c2e;
- --k0:#e58a8a;--k1:#7aa7ee;--k2:#e6c259;--k3:#62c48d;--k4:#8e8e93;color-scheme:dark}
+ --c0:#3a2428;--c1:#212f45;--c2:#3b3420;--c3:#1f3328;--c4:#2c2c2e;--c5:#2c2540;--c6:#3a2c1e;--c7:#1d3436;
+ --k0:#e58a8a;--k1:#7aa7ee;--k2:#e6c259;--k3:#62c48d;--k4:#8e8e93;--k5:#b39af0;--k6:#f2ab6b;--k7:#5cc8cc;color-scheme:dark}
 
 /* ---------- 기본 ---------- */
 *{box-sizing:border-box}
@@ -125,6 +125,7 @@ button.cd.all .n::after{content:"✓";font-size:10px;color:#5cb985;margin-left:1
 .cd .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:32px}
 .cd .dots i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .cd .dots i.o{opacity:.3}
+.cd .dots .more{font-size:9px;line-height:7px;font-weight:700;color:var(--sub);letter-spacing:-.03em}
 .clg .lt{opacity:.6}
 .clg .exl{color:#e0507a;font-weight:600}
 button.cd.ex{background:#ffe3ec;color:#c8325f}
@@ -472,7 +473,7 @@ function roundsHtml(p){
 function renderProg(){window._rt=Date.now();renderHero();
  if(!S.plans.length){$('#prog').innerHTML='<div class="meta">아직 계획이 없어요.</div>';return}
  var h='';S.plans.forEach(function(p,pi){
-  var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%5,id=esc(p.id);
+  var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%8,id=esc(p.id);
   var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip),scopeSum=sc.list?(sc.desc.length>1?sc.desc.length+'개 묶음 · 총 '+sc.items.length+'개':esc(sc.items[0])):esc(sc.pre+sc.a+'~'+sc.b+sc.unit)+' · '+sc.items.length+'개';
   h+='<div class="card pcard" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+planBadge(p)+'</span></div>'
    +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
@@ -488,7 +489,7 @@ function renderProg(){window._rt=Date.now();renderHero();
 function row(k,d,l,ok,x){var dt=pd(d);return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="dt">'+(dt.getMonth()+1)+'/'+dt.getDate()+'('+DN[dt.getDay()]+')</span><span class="lb rg">'+esc(l)+'</span>'+(x||'')+'</label>'}
 function row2(k,html,ok,x){return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="lb">'+html+'</span>'+(x||'')+'</label>'}
 function dh(p,x){
- var k=(p.c||0)%5,fg=p.method==='forget',ST=[0,1,3,7,14,30],grp=p.s.filter(function(y){return y.r===x.r}),
+ var k=(p.c||0)%8,fg=p.method==='forget',ST=[0,1,3,7,14,30],grp=p.s.filter(function(y){return y.r===x.r}),
  rg=fg?x.l.split(' · ').pop():x.l,
  chip=fg?(x.r===0?'학습':'복습 +'+ST[x.r]+'일'):x.r+'회독',
  rest=(fg?'망각곡선':x.p+'일 주기 · '+(grp.indexOf(x)+1)+'/'+grp.length+'일차')+' · 계획 '+Math.round(p.s.filter(function(y){return y.ok}).length/p.s.length*100)+'%';
@@ -498,17 +499,17 @@ function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채�
  var st=addD(fmt(first),-((first.getDay()+6)%7)),last=fmt(new Date(y,m,0)),en=addD(last,6-((pd(last).getDay()+6)%7));
  var by={},tot=0,dn=0,per={};
  function put(d,key,col,ok){if(d<st||d>en)return;var a=by[d]||(by[d]={});var o=a[key]||(a[key]={c:col,n:0,k:0});o.n++;if(ok)o.k++;if(d.slice(0,7)===cm){tot++;if(ok)dn++;per[key]=(per[key]||0)+1}}
- S.plans.forEach(function(p){var col='var(--k'+((p.c||0)%5)+')';p.s.forEach(function(x){put(x.d,p.id,col,x.ok)})});
+ S.plans.forEach(function(p){var col='var(--k'+((p.c||0)%8)+')';p.s.forEach(function(x){put(x.d,p.id,col,x.ok)})});
  S.tasks.forEach(function(x){put(x.d,'t','var(--sub)',x.ok)});
  var h=['월','화','수','목','금','토','일'].map(function(w){return'<div class="wh">'+w+'</div>'}).join('');
  for(var d=st;d<=en;d=addD(d,1)){
   var a=by[d]||{},ks=Object.keys(a),all=ks.length&&ks.every(function(k){return a[k].k===a[k].n});
-  var dots=ks.slice(0,6).map(function(k){var o=a[k];return'<i class="'+(o.k===o.n?'':'o')+'" style="color:'+o.c+'"></i>'}).join('');
+  var more=ks.length>6,dots=ks.slice(0,more?5:6).map(function(k){var o=a[k];return'<i class="'+(o.k===o.n?'':'o')+'" style="color:'+o.c+'"></i>'}).join('')+(more?'<b class="more">+'+(ks.length-5)+'</b>':'');
   var ex=S.dd&&S.dd.date===d;
   h+='<button class="cd'+(d.slice(0,7)!==cm?' out':'')+(d===td?' td':'')+(d===S.sel?' sel':'')+(all?' all':'')+(ex?' ex':'')+'" data-act="pick" data-v="'+d+'"'+(ex?' title="'+esc(S.dd.name||'D-Day')+'"':'')+'><span class="n">'+(+d.slice(8))+'</span>'+(ex?'<span class="dtag">D-DAY</span>':'<span class="dots">'+dots+'</span>')+'</button>'}
  $('#cgrid').innerHTML=h;$('#calT').textContent=y+'.'+m;
  $('#calSum').textContent=tot?'· 이번 달 '+dn+' / '+tot:'';
- var lg=S.plans.filter(function(p){return per[p.id]}).map(function(p){return'<span><i style="color:var(--k'+((p.c||0)%5)+')"></i>'+esc(p.name)+' '+per[p.id]+'일</span>'});
+ var lg=S.plans.filter(function(p){return per[p.id]}).map(function(p){return'<span><i style="color:var(--k'+((p.c||0)%8)+')"></i>'+esc(p.name)+' '+per[p.id]+'일</span>'});
  if(S.dd&&S.dd.date&&S.dd.date.slice(0,7)===cm)lg.unshift('<span class="exl">🌸 '+esc(S.dd.name||'D-Day')+' '+(+S.dd.date.slice(5,7))+'.'+(+S.dd.date.slice(8))+' · '+dday(S.dd.date)+'</span>');
  if(per.t)lg.push('<span><i style="color:var(--sub)"></i>직접 추가 '+per.t+'개</span>');
  if(lg.length)lg.push('<span class="lt">진한 점 = 끝냄, 연한 점 = 남음</span>');
@@ -611,7 +612,7 @@ function generate(){
  if(S.method==='simple'){
   if(!posInt(f.days))return msg('#msg','1회독 일 수는 1 이상의 정수로 입력해 주세요.');
   if(String(f.rounds).trim()&&!posInt(f.rounds))return msg('#msg','목표 회독 수는 비우거나 1 이상의 정수로 입력해 주세요.')}
- var ep=editPlan(),n0=0,p={c:ep?ep.c:S.plans.length%5,id:ep?ep.id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,seq:S.method==='custom'?(parseSeq(f.seq)||[]).join('-'):'',unit:S.unit,rep:S.rep,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
+ var ep=editPlan(),n0=0,p={c:ep?ep.c:S.plans.length%8,id:ep?ep.id:Date.now().toString(36),name:f.name.trim()||f.scope.split(/[,\n]/)[0].trim(),scope:f.scope.trim(),method:S.method,cyc:S.cyc,seq:S.method==='custom'?(parseSeq(f.seq)||[]).join('-'):'',unit:S.unit,rep:S.rep,skip:String(f.skip||'').trim(),days:f.days,rounds:f.rounds,start:t,target:f.target,wd:S.wd.slice()};
  p.s=build(p);if(!p.s.length)return msg('#msg','목표일까지 고른 요일이 하루도 없어요.');
  if(t<today())n0=p.s.filter(function(x){return x.d<today()}).length;
  if(ep){var kept=keepOk(ep,p);S.plans[S.plans.indexOf(ep)]=p;S.edit='';S.f=blankF();syncFields();syncStart();
@@ -641,7 +642,7 @@ document.addEventListener('click',function(e){
  else if(a==='ddx'){S.ddEdit=false}
  else if(a==='ddsave'){S.dd={name:$('#ddn').value.trim(),date:$('#ddd').value};S.ddEdit=false}
  else if(a==='up'||a==='dn'){var j=S.plans.map(function(p){return p.id}).indexOf(id),q=a==='up'?j-1:j+1;if(j>=0&&q>=0&&q<S.plans.length){var tmp=S.plans[j];S.plans[j]=S.plans[q];S.plans[q]=tmp}}
- else if(a==='col'){S.plans.forEach(function(p){if(p.id===id)p.c=((p.c||0)+1)%5})}
+ else if(a==='col'){S.plans.forEach(function(p){if(p.id===id)p.c=((p.c||0)+1)%8})}
  else if(a==='dprev'){S.sel=addD(S.sel,-1);S.cm=''}
  else if(a==='dnext'){S.sel=addD(S.sel,1);S.cm=''}
  else if(a==='tod'){S.sel=today();S.cm=''}
