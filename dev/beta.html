@@ -39,7 +39,7 @@ button:disabled{opacity:.35}
 button.on{background:var(--ac);color:#fff}
 button.pri{background:var(--ac);color:#fff;width:100%;margin-top:10px;border-radius:12px;min-height:46px;font-weight:600}
 button.sm{min-height:34px;padding:5px 10px;font-size:13px}
-.ftop{display:flex;justify-content:flex-end;gap:6px;margin:2px 0 4px}
+.ftop{display:flex;justify-content:flex-end;margin:2px 0 4px}
 .del{color:#d9534f}
 .tabs,.seg{display:flex;flex-wrap:wrap;gap:2px;background:var(--fill);padding:3px;border-radius:12px}
 .tabs button{flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px}.seg button{flex:1 1 40%}
@@ -221,7 +221,7 @@ details.cy[open]{padding-bottom:8px}
 
 <section id="vPlan">
 <details class="card np" id="np" data-id="newplan"><summary><span id="npT">새 계획</span> <span class="meta" id="npHint"></span></summary><div class="in">
-<div class="ftop"><button class="sm" data-act="fex" id="fexBtn">예시로 채워보기</button><button class="sm clr" data-act="fclear">입력 초기화</button></div>
+<div class="ftop"><button class="sm clr" data-act="fclear">입력 초기화</button></div>
 <label class="f" for="name" style="margin-top:0">계획 이름</label><input id="name" placeholder="예: 행정법 기본서">
 <label class="f" for="scope">공부 범위</label><textarea id="scope" placeholder="예: 78 또는 1~100p 또는 1단원, 2단원 또는 파트1(챕터6), 파트2(챕터5)"></textarea>
 <div class="note" id="pv"></div>
@@ -431,7 +431,7 @@ function renderForm(){
  var w=S.wd.slice().sort().join();$('#pAll').classList.toggle('on',S.wd.length===7);$('#pWk').classList.toggle('on',w==='1,2,3,4,5');
  $('#dd').textContent=S.f.target?dday(S.f.target):'';
  $('#rstBtn').textContent=pend==='reset'?'한 번 더 누르면 다 지워져요':'전체 초기화';
- var ep=editPlan();$('#fexBtn').classList.toggle('hide',!!ep);$('#npT').textContent=ep?'계획 수정':'새 계획';$('#np').classList.toggle('editing',!!ep);
+ var ep=editPlan();$('#npT').textContent=ep?'계획 수정':'새 계획';$('#np').classList.toggle('editing',!!ep);
  $('#npHint').textContent=ep?'· '+ep.name:S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
  $('#genBtn').textContent=ep?'수정 저장':'계획 생성';[].forEach.call(document.querySelectorAll('.clr'),function(b){b.textContent=ep?'수정 취소':'입력 초기화'});
  var sc=parseStudyScope(S.f.scope),n=sc.items.length;
@@ -601,7 +601,6 @@ function setOk(k,v){var a=k.split(':');
  if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
  else S.tasks.forEach(function(t){if(String(t.id)===a[1])t.ok=v})}
 function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''};S.wd=[1,2,3,4,5,6,0];S.method='x16';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
-function fillEx(){S.edit='';S.f={name:'행정법 기본서',scope:'1~20강',skip:'',start:today(),days:'30',rounds:'',target:addD(today(),90),seq:''};S.method='x16';S.cyc='shrink';S.wd=[1,2,3,4,5,6,0];syncFields();syncStart();render();msg('#msg','예시를 채웠어요. 이름 · 범위 · 목표일을 내 것으로 바꾸고 계획 생성을 누르세요.')}
 function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}}
 function editPlan(){if(!S.edit)return null;for(var i=0;i<S.plans.length;i++)if(S.plans[i].id===S.edit)return S.plans[i];S.edit='';return null}
 function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같은 회독에서 다 끝낸 범위면 완료로 둠. 범위 자체가 바뀌면 -1
@@ -669,7 +668,6 @@ document.addEventListener('click',function(e){
  else if(a==='edit'){startEdit(id)}
  else if(a==='copy'){startEdit(id,true);msg('#msg','\''+(S.f.name.replace(/ \(복사\)$/,''))+'\' 설정을 불러왔어요.\n이름이나 범위를 바꾸고 계획 생성을 누르세요.')}
  else if(a==='iosx'){S.iosx=1}
- else if(a==='fex'){fillEx();return}
  else if(a==='bksave'){bkSave();return}
  else if(a==='bkload'){$('#bkF').value='';$('#bkF').click();return}
  else if(a==='fclear'){S.edit='';S.f=blankF();syncFields();syncStart();$('#msg').classList.add('hide')}
