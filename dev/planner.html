@@ -513,7 +513,7 @@ function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채�
   h+='<button class="cd'+(d.slice(0,7)!==cm?' out':'')+(d===td?' td':'')+(d===S.sel?' sel':'')+(all?' all':'')+(ex?' ex':'')+'" data-act="pick" data-v="'+d+'"'+(ex?' title="'+esc(S.dd.name||'D-Day')+'"':'')+'><span class="n">'+(+d.slice(8))+'</span>'+(ex?'<span class="dtag">D-DAY</span>':'<span class="dots">'+dots+'</span>')+'</button>'}
  $('#cgrid').innerHTML=h;$('#calT').textContent=y+'.'+m;
  $('#calSum').textContent=tot?'· 이번 달 '+dn+' / '+tot:'';
- var lg=S.plans.filter(function(p){return per[p.id]}).map(function(p){return'<span><i style="color:var(--k'+((p.c||0)%8)+')"></i>'+esc(p.name)+' '+per[p.id]+'일</span>'});
+ var lg=S.plans.filter(function(p){return per[p.id]}).map(function(p){return'<span><i style="color:var(--k'+((p.c||0)%8)+')"></i>'+esc(p.name)+'</span>'});
  if(S.dd&&S.dd.date&&S.dd.date.slice(0,7)===cm)lg.unshift('<span class="exl">🌸 '+esc(S.dd.name||'D-Day')+' · '+mdw(S.dd.date)+' · '+dday(S.dd.date)+'</span>');
  if(per.t)lg.push('<span><i style="color:var(--sub)"></i>직접 추가 '+per.t+'개</span>');
  if(lg.length)lg.push('<span class="lt">진한 점 = 끝냄, 연한 점 = 남음</span>');
