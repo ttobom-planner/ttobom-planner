@@ -146,6 +146,8 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 /* ---------- 할 일 행 ---------- */
 .row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
 .row input{margin:1px 0 0;padding:0}
+.row .dt.y{min-width:96px}
+.nw{white-space:nowrap}@media (max-width:340px){.nw{white-space:normal}}
 .row .dt{flex:none;min-width:74px;white-space:nowrap;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .row .lb{flex:1;min-width:0}
 .row.done .rg{text-decoration:line-through;color:var(--sub)}
@@ -203,6 +205,7 @@ details.cy>summary::-webkit-details-marker{display:none}
 details.cy>summary::before{content:"›";display:inline-block;width:14px;color:var(--sub);transition:transform .15s}
 details.cy[open]>summary::before{transform:rotate(90deg)}
 details.cy[open]{padding-bottom:8px}
+@media (max-width:430px){.card:has(>#prog){padding:16px 10px}#prog .pcard{padding:14px 12px}details.cy{padding:0 8px}.rnd{padding:0 8px}.rnd .row{gap:8px}}
 .rr{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:6px}
 .rt small{display:block;font-weight:400;color:var(--sub);font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
 /* ---------- 내 방 ---------- */
@@ -616,11 +619,11 @@ function renderHero(){
  var a=0,t=0;S.plans.forEach(function(p){p.s.forEach(function(x){t++;if(x.ok)a++})});
  e.innerHTML='<div class="hero"><div><div class="meta">'+esc(d.name||'D-Day')+' · '+mdw(d.date)+'</div><div class="big">'+dday(d.date)+'</div></div><div class="hr"><b>'+(t?Math.round(a/t*100):0)+'%</b><div class="meta">전체 진행</div><button class="sm" data-act="ddedit" style="margin-top:6px">수정</button></div></div>';
 }
-function md(d){var t=pd(d);return t.getFullYear()!==new Date().getFullYear()?mdw(d):(t.getMonth()+1)+'.\u2060'+t.getDate()+'('+DN[t.getDay()]+')'}
+function md(d){var t=pd(d);return t.getFullYear()!==new Date().getFullYear()?mdw(d):(t.getMonth()+1)+'.\u2060'+t.getDate()+'\u2060('+DN[t.getDay()]+')'}
 /* 기간: 한쪽이라도 올해가 아니면 둘 다 연도까지, 날짜 중간에서 줄이 안 갈리게 */
 function mdr(a,b){if(a===b)return md(a);var y=new Date().getFullYear(),f=(pd(a).getFullYear()!==y||pd(b).getFullYear()!==y)?mdw:md;return f(a)+'\u2060~\u2060'+f(b)}
 function ymd(d){var t=pd(d);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()}
-function mdw(d){var t=pd(d);return t.getFullYear()+'.\u2060'+(t.getMonth()+1)+'.\u2060'+t.getDate()+'('+DN[t.getDay()]+')'}
+function mdw(d){var t=pd(d);return t.getFullYear()+'.\u2060'+(t.getMonth()+1)+'.\u2060'+t.getDate()+'\u2060('+DN[t.getDay()]+')'}
 function cycOf(p,r){if(p.method!=='x16')return 0;if(p.cyc==='shift')return r<=5?1:Math.floor((r-6)/4)+2;return Math.floor((r-1)/4)+1}
 function span(p,ix){var a=p.s[ix[0]].d,b=a;ix.forEach(function(i){var d=p.s[i].d;if(d<a)a=d;if(d>b)b=d});return mdr(a,b)}
 function roundsHtml(p){
@@ -631,7 +634,7 @@ function roundsHtml(p){
   var ix=g[r],dn=ix.filter(function(i){return p.s[i].ok}).length,key=p.id+'r'+r,op=!!S.open[key],f=p.s[ix[0]];
   var ttl=p.method==='forget'?NM[r]+'<small>'+span(p,ix)+'</small>':r+'회독<small>'+f.p+'일'+(f.z?'\u00a0(압축)':'\u00a0주기')+' · '+span(p,ix)+'</small>';
   var o='<details class="rnd" data-id="'+esc(key)+'"'+(op?' open':'')+'><summary><span class="rt">'+ttl+'</span><span class="rc">'+dn+'/'+ix.length+'</span></summary>';
-  ix.forEach(function(i){var x=p.s[i];o+=row('p:'+p.id+':'+i,x.d,x.l,x.ok,x.d===td?'<span class="tg">오늘</span>':'')});
+  var yy=String(new Date().getFullYear()),fy=ix.some(function(i){return p.s[i].d.slice(0,4)!==yy});ix.forEach(function(i){var x=p.s[i];o+=row('p:'+p.id+':'+i,x.d,x.l,x.ok,x.d===td?'<span class="tg">오늘</span>':'',fy)});
   return o+'</details>'}
  if(p.method!=='x16'){ord.forEach(function(r){h+=rnd(r)});return h}
  // 16-8-4-2-1: 사이클(8-4-2-1 한 바퀴) 단위로 한 번 더 묶기
@@ -661,14 +664,15 @@ function renderProg(){window._rt=Date.now();renderHero();
    +'<details data-id="'+id+'"'+(S.open[p.id]?' open':'')+'><summary>전체 회독 일정</summary>'+roundsHtml(p)+'</details></div>'});
  $('#prog').innerHTML=h;
 }
-function row(k,d,l,ok,x){var dt=pd(d);return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="dt">'+md(d)+'</span><span class="lb rg">'+esc(l)+'</span>'+(x||'')+'</label>'}
+function lbl(l){l=String(l);if(l.indexOf(' ~ ')<0)return esc(l);var h=l.split(' ~ ').map(function(t){return'<span class="nw">'+esc(t)+'</span>'});return h[0]+' <span class="nw">~\u00a0'+h.slice(1).join(' ~\u00a0')+'</span>'}
+function row(k,d,l,ok,x,fy){return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="dt'+(fy?' y':'')+'">'+(fy?mdw(d):md(d))+'</span><span class="lb rg">'+lbl(l)+'</span>'+(x||'')+'</label>'}
 function row2(k,html,ok,x){return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="lb">'+html+'</span>'+(x||'')+'</label>'}
 function dh(p,x){
  var k=(p.c||0)%8,fg=p.method==='forget',ST=[0,1,3,7,14,30],grp=p.s.filter(function(y){return y.r===x.r}),
  rg=fg?x.l.split(' · ').pop():x.l,
  chip=fg?(x.r===0?'학습':'복습 +'+ST[x.r]+'일'):x.r+'회독',
  rest=fg?'망각곡선 복습':grp.length+'일 중 '+(grp.indexOf(x)+1)+'일째';
- return '<div><b>'+esc(p.name)+'</b> · <span class="rg">'+esc(rg)+'</span></div><div class="sub"><span class="chip" style="background:var(--c'+k+')">'+chip+'</span><span>'+rest+'</span></div>'}
+ return '<div><b>'+esc(p.name)+'</b> · <span class="rg">'+lbl(rg)+'</span></div><div class="sub"><span class="chip" style="background:var(--c'+k+')">'+chip+'</span><span>'+rest+'</span></div>'}
 function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채움=끝냄, 빈 원=남음), 누르면 그날로
  var cm=S.cm||S.sel.slice(0,7),y=+cm.slice(0,4),m=+cm.slice(5,7),first=new Date(y,m-1,1),td=today();
  var st=addD(fmt(first),-((first.getDay()+6)%7)),last=fmt(new Date(y,m,0)),en=addD(last,6-((pd(last).getDay()+6)%7));
