@@ -25,6 +25,7 @@ html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
 body{text-wrap:pretty;margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
 main{max-width:640px;margin:0 auto;padding:36px 16px 40px} /* 위쪽은 아이폰 상단 흐림 영역에 제목이 걸리지 않게 넉넉히 */
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+header h1,header button{white-space:nowrap}
 header .meta{margin-top:2px}
 h1{-webkit-user-select:none;user-select:none;font-size:22px;font-weight:700;letter-spacing:-.03em;margin:0}
 h2{font-size:15px;font-weight:600;margin:0 0 12px}
@@ -216,7 +217,7 @@ details.cy[open]{padding-bottom:8px}
 #vRoom .pv .dirs button{min-height:0}
 .tabs button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6f9c;margin-left:4px;vertical-align:2px}
 </style></head><body><main>
-<header><div><h1>🌸 또봄 플래너</h1><div class="meta" id="tdt"></div></div><span style="display:flex;gap:6px"><button class="sm del" id="rstBtn" data-act="reset">전체 초기화</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
+<header><div><h1>🌸 또봄 플래너</h1><div class="meta" id="tdt"></div></div><span style="display:flex;gap:6px"><button class="sm del" id="rstBtn" data-act="reset">초기화</button><button class="sm" data-act="theme" id="thBtn">테마</button></span></header>
 <div class="card iost hide" id="iosTip"><b>📌 홈 화면에 추가해서 쓰세요</b><p>사파리에서 쓴 기록과 홈 화면 앱의 기록은 따로 저장돼요. 아래쪽 공유 버튼 → '홈 화면에 추가'를 누르고, 앞으로는 그 아이콘으로 열어요.</p><button class="sm" data-act="iosx">알겠어요</button></div><div id="hero"></div><div class="tabs"><button data-act="tab" data-v="plan" id="tPlan">회독 계획 짜기</button><button data-act="tab" data-v="daily" id="tDaily">일일 학습 계획</button><button data-act="tab" data-v="room" id="tRoomB">내 방</button></div>
 
 <section id="vPlan">
@@ -430,7 +431,7 @@ function renderForm(){
  var h='';ORD.forEach(function(n){h+='<button data-act="wd" data-v="'+n+'" class="'+(S.wd.indexOf(n)>=0?'on':'')+'">'+DN[n]+'</button>'});$('#wd').innerHTML=h;
  var w=S.wd.slice().sort().join();$('#pAll').classList.toggle('on',S.wd.length===7);$('#pWk').classList.toggle('on',w==='1,2,3,4,5');
  $('#dd').textContent=S.f.target?dday(S.f.target):'';
- $('#rstBtn').textContent=pend==='reset'?'한 번 더 누르면 다 지워져요':'전체 초기화';
+ $('#rstBtn').textContent=pend==='reset'?'정말?':'초기화';
  var ep=editPlan();$('#npT').textContent=ep?'계획 수정':'새 계획';$('#np').classList.toggle('editing',!!ep);
  $('#npHint').textContent=ep?'· '+ep.name:S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
  $('#genBtn').textContent=ep?'수정 저장':'계획 생성';[].forEach.call(document.querySelectorAll('.clr'),function(b){b.textContent=ep?'수정 취소':'입력 초기화'});
