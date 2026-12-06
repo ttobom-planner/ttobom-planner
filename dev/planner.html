@@ -449,6 +449,7 @@ function renderHero(){
  e.innerHTML='<div class="hero"><div><div class="meta">'+esc(d.name||'D-Day')+' · '+mdw(d.date)+'</div><div class="big">'+dday(d.date)+'</div></div><div class="hr"><b>'+(t?Math.round(a/t*100):0)+'%</b><div class="meta">전체 진행</div><button class="sm" data-act="ddedit" style="margin-top:6px">수정</button></div></div>';
 }
 function md(d){var t=pd(d);return t.getFullYear()!==new Date().getFullYear()?mdw(d):(t.getMonth()+1)+'.'+t.getDate()+'('+DN[t.getDay()]+')'}
+function ymd(d){var t=pd(d);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()}
 function mdw(d){var t=pd(d);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+'('+DN[t.getDay()]+')'}
 function cycOf(p,r){if(p.method!=='x16')return 0;if(p.cyc==='shift')return r<=5?1:Math.floor((r-6)/4)+2;return Math.floor((r-1)/4)+1}
 function span(p,ix){var a=p.s[ix[0]].d,b=a;ix.forEach(function(i){var d=p.s[i].d;if(d<a)a=d;if(d>b)b=d});return a===b?md(a):md(a)+'~'+md(b)}
@@ -569,7 +570,7 @@ function render(){
 /* ---------- 백업 ---------- */
 function renderBk(){var e=$('#bkT'),n=S.bk?Math.round((pd(today())-pd(S.bk))/864e5):-1,has=S.plans.length||S.tasks.length;
  if(n<0)e.innerHTML=has?'<span class="warn">아직 백업한 적이 없어요.</span>':'아직 백업한 적이 없어요.';
- else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+mdw(S.bk)+')'+(n>=7&&has?'<br><span class="warn">새로 백업해둘 때예요.</span>':'')}
+ else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+ymd(S.bk)+')'+(n>=7&&has?'<br><span class="warn">새로 백업해둘 때예요.</span>':'')}
 function bkData(){var d={};for(var k in S)if(k!=='open'&&k!=='edit')d[k]=S[k];var c=null;try{c=JSON.parse(localStorage.getItem('ttobomChar'))}catch(e){}
  return{app:'ttobom',v:1,at:new Date().toISOString(),data:d,char:c}}
 function bkSave(){var t=today(),o=bkData();o.data.bk=t;
@@ -582,7 +583,7 @@ function bkSave(){var t=today(),o=bkData();o.data.bk=t;
  else dl()}
 function bkLoad(file){var r=new FileReader();r.onload=function(){var o=null;try{o=JSON.parse(r.result)}catch(e){}
   if(!o||o.app!=='ttobom'||!o.data||!Array.isArray(o.data.plans)){msg('#bkM','또봄 백업 파일이 아니에요. 다른 파일을 골라주세요.');return}
-  var at=o.at?mdw(fmt(new Date(o.at))):'날짜 모름';
+  var at=o.at?ymd(fmt(new Date(o.at))):'날짜 모름';
   if(!confirm(at+'에 저장한 백업을 불러올까요?\n(계획 '+o.data.plans.length+'개)\n\n지금 이 폰에 있는 기록은 백업 내용으로 바뀌어요.'))return;
   try{localStorage.setItem(KEY,JSON.stringify(o.data));if(o.char)localStorage.setItem('ttobomChar',JSON.stringify(o.char));sessionStorage.removeItem(OKEY);sessionStorage.setItem('ttobomBk','1')}catch(e){msg('#bkM','불러오지 못했어요. 저장 공간을 확인해주세요.');return}
   location.reload()};
