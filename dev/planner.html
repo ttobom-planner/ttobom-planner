@@ -596,14 +596,14 @@ function renderForm(){
  $('#npHint').textContent=ep?'· '+ep.name:S.plans.length?'· 지금 계획 '+S.plans.length+'개':'';
  $('#genBtn').textContent=ep?'수정 저장':'계획 생성';[].forEach.call(document.querySelectorAll('.clr'),function(b){b.textContent=ep?'수정 취소':'입력 초기화'});
  var sc=parseStudyScope(S.f.scope),n=sc.items.length;
- $('#pv').textContent=!n?'입력 예시\n· 78 → 1~78 전체\n· 1~100p → 1쪽부터 100쪽\n· 1단원, 2단원, 3단원 → 3개 항목\n· 파트1(챕터6), 파트2(챕터5)\n   → 6+5 = 11개 항목'
+ $('#pv').textContent=!n?''
   :sc.list?'인식: 총 '+n+'개 항목\n· '+sc.desc.join('\n· ')
   :'인식: '+sc.pre+sc.a+'~'+sc.b+sc.unit+' (총 '+n+(sc.unit||'개')+')';
  var K=n?skipCount(sc,S.f.skip):0;
  if(K>0)$('#pv').textContent+='\n공부한 범위: '+lab(sc,[0,K])+' → 1회독은 '+rest1(sc,K)+(S.method==='forget'?' (공부한 부분은 복습만)':'');
  else if(K===-1)$('#pv').textContent+='\n어디까지 봤는지는 '+(sc.list?'1~'+(n-1)+' 사이 개수':sc.pre+sc.a+'~'+(sc.b-1)+sc.unit+' 사이 번호')+'로 입력해 주세요.';
  else if(K===-2)$('#pv').textContent+='\n전체를 이미 공부했다면 비워두세요. 1회독부터 전체로 짜요.';
- $('#pv').textContent=keep($('#pv').textContent);
+ $('#pv').textContent=keep($('#pv').textContent);$('#pv').classList.toggle('hide',!n);
 }
 function syncStart(){var t=today(),nw=new Date();if(!S.f.start)$('#start').value=t;$('#target').min=S.f.start||t;$('#tdt').textContent=mdw(t)}
 function planBadge(p){var c=p.s.filter(function(x){return!x.ok})[0];if(!c)return'완료';if(p.method==='forget')return c.r?'복습 +'+FORGET[c.r-1]+'일':'학습 중';return'지금 '+c.r+'회독 · '+c.p+'일'}
