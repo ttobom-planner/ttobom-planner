@@ -49,6 +49,10 @@ button.sm{min-height:34px;padding:5px 10px;font-size:13px}
 .wd{display:flex;gap:6px}
 .wd button{flex:1;min-width:0;height:42px;border-radius:50%;padding:0}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tools button.on{background:var(--tx);color:var(--card)}
+.swr{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px;padding:10px;background:var(--fill);border-radius:12px}
+.swr .sw{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:0;box-shadow:0 0 0 2px var(--fill)}
+.swr .sw.on{box-shadow:0 0 0 2px var(--fill),0 0 0 4px var(--tx)}
 
 /* ---------- 입력 ---------- */
 h1,h2{text-wrap:balance}
@@ -103,7 +107,7 @@ summary{cursor:pointer;font-weight:500;padding:6px 0}
 /* ---------- 할 일 행 ---------- */
 .row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
 .row input{margin:1px 0 0;padding:0}
-.row .dt{flex:none;width:74px;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.row .dt{flex:none;min-width:74px;white-space:nowrap;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .row .lb{flex:1;min-width:0}
 .row.done .rg{text-decoration:line-through;color:var(--sub)}
 .rnd .row{padding:9px 0}.rnd .row:last-child{border-bottom:0}
@@ -282,7 +286,7 @@ details.cy[open]{padding-bottom:8px}
 </main>
 <script>
 var $=function(s){return document.querySelector(s)};
-var KEY='ttobomV1',DN=['일','월','화','수','목','금','토'],ORD=[1,2,3,4,5,6,0],pend='';
+var KEY='ttobomV1',DN=['일','월','화','수','목','금','토'],ORD=[1,2,3,4,5,6,0],pend='',colPick='';
 var MAX_DAYS=3660; // 계획 기간 상한(약 10년)
 function pad(n){return n<10?'0'+n:''+n}
 function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -442,9 +446,9 @@ function renderHero(){
   e.innerHTML='<div class="hero"><div class="edf"><input id="ddn" placeholder="이름 (예: 자격증 필기)" value="'+esc(d.name||'')+'"><input id="ddd" type="date" value="'+esc(d.date||'')+'"><div class="g2"><button class="sm" data-act="ddsave">저장</button><button class="sm" data-act="ddx">취소</button></div></div></div>';return}
  if(!d.date){e.innerHTML='<div class="hero hint"><span>대표 D-Day를 설정해 보세요</span><button class="sm" data-act="ddedit">D-Day 설정</button></div>';return}
  var a=0,t=0;S.plans.forEach(function(p){p.s.forEach(function(x){t++;if(x.ok)a++})});
- e.innerHTML='<div class="hero"><div><div class="meta">'+esc(d.name||'D-Day')+' · '+esc(d.date)+'</div><div class="big">'+dday(d.date)+'</div></div><div class="hr"><b>'+(t?Math.round(a/t*100):0)+'%</b><div class="meta">전체 진행</div><button class="sm" data-act="ddedit" style="margin-top:6px">수정</button></div></div>';
+ e.innerHTML='<div class="hero"><div><div class="meta">'+esc(d.name||'D-Day')+' · '+mdw(d.date)+'</div><div class="big">'+dday(d.date)+'</div></div><div class="hr"><b>'+(t?Math.round(a/t*100):0)+'%</b><div class="meta">전체 진행</div><button class="sm" data-act="ddedit" style="margin-top:6px">수정</button></div></div>';
 }
-function md(d){var t=pd(d);return(t.getMonth()+1)+'/'+t.getDate()}
+function md(d){var t=pd(d);return t.getFullYear()!==new Date().getFullYear()?mdw(d):(t.getMonth()+1)+'.'+t.getDate()+'('+DN[t.getDay()]+')'}
 function mdw(d){var t=pd(d);return t.getFullYear()+'.'+(t.getMonth()+1)+'.'+t.getDate()+'('+DN[t.getDay()]+')'}
 function cycOf(p,r){if(p.method!=='x16')return 0;if(p.cyc==='shift')return r<=5?1:Math.floor((r-6)/4)+2;return Math.floor((r-1)/4)+1}
 function span(p,ix){var a=p.s[ix[0]].d,b=a;ix.forEach(function(i){var d=p.s[i].d;if(d<a)a=d;if(d>b)b=d});return a===b?md(a):md(a)+'~'+md(b)}
@@ -475,7 +479,8 @@ function renderProg(){window._rt=Date.now();renderHero();
   var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%8,id=esc(p.id);
   var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip),scopeSum=sc.list?(sc.desc.length>1?sc.desc.length+'개 묶음 · 총 '+sc.items.length+'개':esc(sc.items[0])):esc(sc.pre+sc.a+'~'+sc.b+sc.unit)+' · '+sc.items.length+'개';
   h+='<div class="card pcard" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+planBadge(p)+'</span></div>'
-   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
+   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm'+(colPick===p.id?' on':'')+'" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
+   +(colPick===p.id?'<div class="swr">'+[0,1,2,3,4,5,6,7].map(function(c){return'<button class="sw'+(c===k?' on':'')+'" data-act="setcol" data-id="'+id+'" data-v="'+c+'" style="background:var(--k'+c+')" aria-label="색 '+(c+1)+'"></button>'}).join('')+'</div>':'')
    +'<dl class="pinfo"><dt>범위</dt><dd>'+scopeSum
    +(sc.list&&sc.desc.length>1?'<details class="scd" data-id="'+id+'sc"'+(S.open[p.id+'sc']?' open':'')+'><summary>범위 자세히</summary><div class="chips">'+sc.desc.map(function(d){return'<span>'+esc(d)+'</span>'}).join('')+'</div></details>':'')+'</dd>'
    +(K>0?'<dt>진도</dt><dd>'+esc(skipLabel(sc,K))+'까지 공부하고 시작</dd>':'')
@@ -485,7 +490,7 @@ function renderProg(){window._rt=Date.now();renderHero();
    +'<details data-id="'+id+'"'+(S.open[p.id]?' open':'')+'><summary>전체 회독 일정</summary>'+roundsHtml(p)+'</details></div>'});
  $('#prog').innerHTML=h;
 }
-function row(k,d,l,ok,x){var dt=pd(d);return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="dt">'+(dt.getMonth()+1)+'/'+dt.getDate()+'('+DN[dt.getDay()]+')</span><span class="lb rg">'+esc(l)+'</span>'+(x||'')+'</label>'}
+function row(k,d,l,ok,x){var dt=pd(d);return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="dt">'+md(d)+'</span><span class="lb rg">'+esc(l)+'</span>'+(x||'')+'</label>'}
 function row2(k,html,ok,x){return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="lb">'+html+'</span>'+(x||'')+'</label>'}
 function dh(p,x){
  var k=(p.c||0)%8,fg=p.method==='forget',ST=[0,1,3,7,14,30],grp=p.s.filter(function(y){return y.r===x.r}),
@@ -509,7 +514,7 @@ function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채�
  $('#cgrid').innerHTML=h;$('#calT').textContent=y+'.'+m;
  $('#calSum').textContent=tot?'· 이번 달 '+dn+' / '+tot:'';
  var lg=S.plans.filter(function(p){return per[p.id]}).map(function(p){return'<span><i style="color:var(--k'+((p.c||0)%8)+')"></i>'+esc(p.name)+' '+per[p.id]+'일</span>'});
- if(S.dd&&S.dd.date&&S.dd.date.slice(0,7)===cm)lg.unshift('<span class="exl">🌸 '+esc(S.dd.name||'D-Day')+' '+(+S.dd.date.slice(5,7))+'.'+(+S.dd.date.slice(8))+' · '+dday(S.dd.date)+'</span>');
+ if(S.dd&&S.dd.date&&S.dd.date.slice(0,7)===cm)lg.unshift('<span class="exl">🌸 '+esc(S.dd.name||'D-Day')+' · '+mdw(S.dd.date)+' · '+dday(S.dd.date)+'</span>');
  if(per.t)lg.push('<span><i style="color:var(--sub)"></i>직접 추가 '+per.t+'개</span>');
  if(lg.length)lg.push('<span class="lt">진한 점 = 끝냄, 연한 점 = 남음</span>');
  $('#clg').innerHTML=lg.join('')||'<span>이 달에는 일정이 없어요.</span>'}
@@ -564,7 +569,7 @@ function render(){
 /* ---------- 백업 ---------- */
 function renderBk(){var e=$('#bkT'),n=S.bk?Math.round((pd(today())-pd(S.bk))/864e5):-1,has=S.plans.length||S.tasks.length;
  if(n<0)e.innerHTML=has?'<span class="warn">아직 백업한 적이 없어요.</span>':'아직 백업한 적이 없어요.';
- else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+S.bk.replace(/-/g,'.')+')'+(n>=7&&has?'<br><span class="warn">새로 백업해둘 때예요.</span>':'')}
+ else e.innerHTML='마지막 백업: '+(n===0?'오늘':n+'일 전')+' ('+mdw(S.bk)+')'+(n>=7&&has?'<br><span class="warn">새로 백업해둘 때예요.</span>':'')}
 function bkData(){var d={};for(var k in S)if(k!=='open'&&k!=='edit')d[k]=S[k];var c=null;try{c=JSON.parse(localStorage.getItem('ttobomChar'))}catch(e){}
  return{app:'ttobom',v:1,at:new Date().toISOString(),data:d,char:c}}
 function bkSave(){var t=today(),o=bkData();o.data.bk=t;
@@ -577,7 +582,7 @@ function bkSave(){var t=today(),o=bkData();o.data.bk=t;
  else dl()}
 function bkLoad(file){var r=new FileReader();r.onload=function(){var o=null;try{o=JSON.parse(r.result)}catch(e){}
   if(!o||o.app!=='ttobom'||!o.data||!Array.isArray(o.data.plans)){msg('#bkM','또봄 백업 파일이 아니에요. 다른 파일을 골라주세요.');return}
-  var at=o.at?fmt(new Date(o.at)).replace(/-/g,'.'):'날짜 모름';
+  var at=o.at?mdw(fmt(new Date(o.at))):'날짜 모름';
   if(!confirm(at+'에 저장한 백업을 불러올까요?\n(계획 '+o.data.plans.length+'개)\n\n지금 이 폰에 있는 기록은 백업 내용으로 바뀌어요.'))return;
   try{localStorage.setItem(KEY,JSON.stringify(o.data));if(o.char)localStorage.setItem('ttobomChar',JSON.stringify(o.char));sessionStorage.removeItem(OKEY);sessionStorage.setItem('ttobomBk','1')}catch(e){msg('#bkM','불러오지 못했어요. 저장 공간을 확인해주세요.');return}
   location.reload()};
@@ -626,7 +631,7 @@ function carry(){
 document.addEventListener('click',function(e){
  var b=e.target.closest?e.target.closest('[data-act]'):null;if(!b)return;
  var a=b.getAttribute('data-act'),v=b.getAttribute('data-v'),id=b.getAttribute('data-id');
- if(a!=='del'&&a!=='reset')pend='';
+ if(a!=='del'&&a!=='reset')pend='';if(a!=='col'&&a!=='setcol')colPick='';
  if(a==='theme'){var cur=S.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');S.theme=cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',S.theme)}
  else if(a==='tab'){S.tab=v;syncStart()}
  else if(a==='method'){S.method=v}
@@ -641,7 +646,8 @@ document.addEventListener('click',function(e){
  else if(a==='ddx'){S.ddEdit=false}
  else if(a==='ddsave'){S.dd={name:$('#ddn').value.trim(),date:$('#ddd').value};S.ddEdit=false}
  else if(a==='up'||a==='dn'){var j=S.plans.map(function(p){return p.id}).indexOf(id),q=a==='up'?j-1:j+1;if(j>=0&&q>=0&&q<S.plans.length){var tmp=S.plans[j];S.plans[j]=S.plans[q];S.plans[q]=tmp}}
- else if(a==='col'){S.plans.forEach(function(p){if(p.id===id)p.c=((p.c||0)+1)%8})}
+ else if(a==='col'){colPick=colPick===id?'':id}
+ else if(a==='setcol'){S.plans.forEach(function(p){if(p.id===id)p.c=+v});colPick=''}
  else if(a==='dprev'){S.sel=addD(S.sel,-1);S.cm=''}
  else if(a==='dnext'){S.sel=addD(S.sel,1);S.cm=''}
  else if(a==='tod'){S.sel=today();S.cm=''}
