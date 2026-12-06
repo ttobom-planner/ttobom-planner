@@ -573,7 +573,7 @@ function renderBk(){var e=$('#bkT'),n=S.bk?Math.round((pd(today())-pd(S.bk))/864
 function bkData(){var d={};for(var k in S)if(k!=='open'&&k!=='edit')d[k]=S[k];var c=null;try{c=JSON.parse(localStorage.getItem('ttobomChar'))}catch(e){}
  return{app:'ttobom',v:1,at:new Date().toISOString(),data:d,char:c}}
 function bkSave(){var t=today(),o=bkData();o.data.bk=t;
- var name='ttobom-backup-'+t+'.json',txt=JSON.stringify(o),blob=new Blob([txt],{type:'application/json'});
+ var name='ttobom-backup-'+t.split('-').map(Number).join('.')+'.json',txt=JSON.stringify(o),blob=new Blob([txt],{type:'application/json'});
  var done=function(){S.bk=t;save();renderBk();msg('#bkM','백업 파일을 만들었어요.\n카톡이나 드라이브에 보관해두세요.')};
  var dl=function(){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);done()};
  var f=null;try{f=new File([blob],name,{type:'application/json'})}catch(e){}
