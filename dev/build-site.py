@@ -25,6 +25,7 @@ self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); }});
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).pathname.indexOf('/beta/') >= 0) return; // 베타 페이지는 건드리지 않음
   if (e.request.mode === 'navigate') {{
     e.respondWith(caches.open(C).then(c => {{
       const net = fetch(e.request, {{ cache: 'no-cache' }}).then(r => {{ if (r.ok) c.put('index.html', r.clone()); return r; }});
