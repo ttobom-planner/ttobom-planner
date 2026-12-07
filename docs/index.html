@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>또봄 플래너</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="또봄"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f5f5f7">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=b72985d1"><link rel="apple-touch-icon" href="icon-180.png?v=b72985d1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=3d526f92"><link rel="apple-touch-icon" href="icon-180.png?v=3d526f92">
 <style>
 /* ---------- 색상 토큰 ---------- */
 :root{
@@ -783,9 +783,10 @@ function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date
 function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}}
 function editPlan(){if(!S.edit)return null;for(var i=0;i<S.plans.length;i++)if(S.plans[i].id===S.edit)return S.plans[i];S.edit='';return null}
 function keepOk(o,n){ // 수정 전 체크 기록을 새 일정에 옮김: 같은 회독에서 다 끝낸 범위면 완료로 둠. 범위 자체가 바뀌면 -1
- if(parseStudyScope(o.scope).items.join('\n')!==parseStudyScope(n.scope).items.join('\n'))return o.s.some(function(x){return x.ok})?-1:0;
- var done={},c=0;o.s.forEach(function(x){if(x.ok&&x.i)for(var j=x.i[0];j<x.i[1];j++)done[x.r+':'+j]=1});
- n.s.forEach(function(x){if(!x.i||x.i[1]<=x.i[0])return;for(var j=x.i[0];j<x.i[1];j++)if(!done[x.r+':'+j])return;x.ok=true;c++});
+ if(parseStudyScope(o.scope).items.join('\n')!==parseStudyScope(n.scope).items.join('\n'))return o.s.some(function(x){return x.ok||(x.k&&x.k.length)})?-1:0;
+ var done={},c=0;o.s.forEach(function(x){if(!x.i)return;if(x.ok)for(var j=x.i[0];j<x.i[1];j++)done[x.r+':'+j]=1;else(x.k||[]).forEach(function(j){done[x.r+':'+j]=1})});
+ n.s.forEach(function(x){if(!x.i||x.i[1]<=x.i[0])return;var k=[];for(var j=x.i[0];j<x.i[1];j++)if(done[x.r+':'+j])k.push(j); // 반만 한 날도 항목별 체크를 그대로 옮김
+  if(k.length===x.i[1]-x.i[0]){x.ok=true;c++}else if(k.length)x.k=k});
  return c}
 function startEdit(id,copy){var p=null;S.plans.forEach(function(q){if(q.id===id)p=q});if(!p)return;
  // copy: 같은 설정으로 새 계획 칸을 채움(시작일은 오늘, 기록은 안 가져옴)
