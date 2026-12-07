@@ -672,9 +672,9 @@ function renderProg(){window._rt=Date.now();renderHero();
 function lbl(l){l=String(l);if(l.indexOf(' ~ ')<0)return esc(l);var h=l.split(' ~ ').map(function(t){return'<span class="nw">'+esc(t)+'</span>'});return h[0]+' <span class="nw">~\u00a0'+h.slice(1).join(' ~\u00a0')+'</span>'}
 function row(k,d,l,ok,x,fy){return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="dt'+(fy?' y':'')+'">'+(fy?mdw(d):md(d))+'</span><span class="lb rg">'+lbl(l)+'</span>'+(x||'')+'</label>'}
 function row2(k,html,ok,x){return'<label class="row'+(ok?' done':'')+'"><input type="checkbox" data-k="'+esc(k)+'"'+(ok?' checked':'')+'><span class="lb">'+html+'</span>'+(x||'')+'</label>'}
-function dh(p,x){
+function dh(p,x,rgo){
  var k=(p.c||0)%8,fg=p.method==='forget',ST=[0,1,3,7,14,30],grp=p.s.filter(function(y){return y.r===x.r}),
- rg=fg?x.l.split(' · ').pop():x.l,
+ rg=rgo||(fg?x.l.split(' · ').pop():x.l),
  chip=fg?(x.r===0?'학습':'복습 +'+ST[x.r]+'일'):x.r+'회독',
  rest=fg?'망각곡선 복습':grp.length+'일 중 '+(grp.indexOf(x)+1)+'일째';
  return '<div><b>'+esc(p.name)+'</b> · <span class="rg">'+lbl(rg)+'</span></div><div class="sub"><span class="chip" style="background:var(--c'+k+')">'+chip+'</span><span>'+rest+'</span></div>'}
@@ -700,7 +700,10 @@ function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채�
  $('#clg').innerHTML=lg.join('')||'<span>이 달에는 일정이 없어요.</span>'}
 function renderDaily(){renderCal();
  $('#sel').value=S.sel;var it=[],dn=0;
- S.plans.forEach(function(p){if(p.off)return;p.s.forEach(function(x,i){if(x.d===S.sel)it.push({k:'p:'+p.id+':'+i,h:dh(p,x),ok:x.ok})})});
+ S.plans.forEach(function(p){if(p.off)return;var sc=null;p.s.forEach(function(x,i){if(x.d!==S.sel)return;
+  if(x.i&&x.i[1]-x.i[0]>1){sc=sc||parseStudyScope(p.scope); // 하루치 범위를 한 항목씩 따로 체크
+   for(var j=x.i[0];j<x.i[1];j++){var o=x.ok||(x.k&&x.k.indexOf(j)>=0),lj=lab(sc,[j,j+1]);it.push({k:'q:'+p.id+':'+i+':'+j,h:dh(p,x,lj),ok:o})}}
+  else it.push({k:'p:'+p.id+':'+i,h:dh(p,x),ok:x.ok})})});
  S.tasks.forEach(function(t){if(t.d===S.sel)it.push({k:'t:'+t.id,h:'<div class="rg">'+esc(t.text)+'</div>',ok:t.ok,x:'<button class="sm" data-act="dt" data-id="'+esc(t.id)+'">삭제</button>'})});
  var h='';it.forEach(function(r){if(r.ok)dn++;h+=row2(r.k,r.h,r.ok,r.x)});
  $('#daily').innerHTML=h||'<div class="meta" style="margin-top:8px">이 날짜에는 할 일이 없어요.</div>';
@@ -771,7 +774,9 @@ function bkLoad(file){var r=new FileReader();r.onload=function(){var o=null;try{
  r.onerror=function(){msg('#bkM','파일을 읽지 못했어요.')};r.readAsText(file)}
 function msg(id,t){var e=$(id);e.textContent=keep(String(t).replace(/\n{2,}/g,'\n').replace(/^\n|\n$/g,''));e.classList.remove('hide')}
 function setOk(k,v){var a=k.split(':');
- if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]])p.s[+a[2]].ok=v})}
+ if(a[0]==='p'){S.plans.forEach(function(p){if(p.id===a[1]&&p.s[+a[2]]){p.s[+a[2]].ok=v;delete p.s[+a[2]].k}})}
+ else if(a[0]==='q'){S.plans.forEach(function(p){var x=p.id===a[1]&&p.s[+a[2]];if(!x||!x.i)return;var j=+a[3],all=[];for(var n=x.i[0];n<x.i[1];n++)all.push(n);
+  var k=x.ok?all.slice():(x.k||[]).slice();k=k.filter(function(n){return n!==j});if(v)k.push(j);x.k=k;x.ok=k.length>=all.length})}
  else S.tasks.forEach(function(t){if(String(t.id)===a[1])t.ok=v})}
 function resetAll(){S.edit='';S.plans=[];S.tasks=[];S.open={};S.dd={name:'',date:''};S.ddEdit=false;S.f={name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''};S.wd=[1,2,3,4,5,6,0];S.method='simple';S.cyc='shrink';S.sel=today();syncFields();$('#msg').classList.add('hide');$('#dmsg').classList.add('hide')}
 function blankF(){return{name:'',scope:'',skip:'',start:'',days:'30',rounds:'',target:'',seq:''}}
