@@ -54,6 +54,8 @@ button.sm{min-height:34px;padding:5px 10px;font-size:13px}
 .wd{display:flex;gap:6px}
 .wd button{flex:1;min-width:0;height:42px;border-radius:50%;padding:0}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pcard .tools{display:grid;grid-template-columns:auto auto repeat(5,minmax(0,1fr));gap:5px}
+.pcard .tools button{padding-left:6px;padding-right:6px;white-space:nowrap}
 .tools button.on{background:var(--tx);color:var(--card)}
 .swr{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px;padding:10px;background:var(--fill);border-radius:12px}
 .swr .sw{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:0;box-shadow:0 0 0 2px var(--fill)}
@@ -656,7 +658,7 @@ function renderProg(){window._rt=Date.now();renderHero();
   var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip),scopeSum=sc.list?(sc.desc.length>1?sc.desc.length+'개 묶음 · 총 '+sc.items.length+'개':esc(sc.items[0])):esc(sc.pre+sc.a+'~'+sc.b+sc.unit)+' · '+sc.items.length+'개';
   h+='<div class="card pcard'+(p.off?' off':'')+'" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+(p.off?'잠시 꺼둠':planBadge(p))+'</span></div>'
    +(p.off?'<div class="offnote">꺼둔 동안은 달력과 일일 계획에 안 나와요. 기록은 그대로 있어요.</div>':'')
-   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm'+(p.off?' on':'')+'" data-act="off" data-id="'+id+'">'+(p.off?'다시 켜기':'잠시 끄기')+'</button><button class="sm'+(colPick===p.id?' on':'')+'" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
+   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm'+(p.off?' on':'')+'" data-act="off" data-id="'+id+'">'+(p.off?'켜기':'끄기')+'</button><button class="sm'+(colPick===p.id?' on':'')+'" data-act="col" data-id="'+id+'">색</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'정말?':'삭제')+'</button></div>'
    +(colPick===p.id?'<div class="swr">'+[0,1,2,3,4,5,6,7].map(function(c){return'<button class="sw'+(c===k?' on':'')+'" data-act="setcol" data-id="'+id+'" data-v="'+c+'" style="background:var(--k'+c+')" aria-label="색 '+(c+1)+'"></button>'}).join('')+'</div>':'')
    +'<dl class="pinfo"><dt>범위</dt><dd>'+scopeSum
    +(sc.list&&sc.desc.length>1?'<details class="scd" data-id="'+id+'sc"'+(S.open[p.id+'sc']?' open':'')+'><summary>범위 자세히</summary><div class="chips">'+sc.desc.map(function(d){return'<span>'+esc(d)+'</span>'}).join('')+'</div></details>':'')+'</dd>'
