@@ -713,7 +713,7 @@ function renderDaily(){renderCal();
 function roomXP(){
  var t=today(),chk=0,day={},rd=0;
  function add(d,ok,n){chk+=n===undefined?(ok?1:0):n;if(d>t)return;var x=day[d]||(day[d]=[0,0]);x[0]++;if(ok)x[1]++}
- S.plans.forEach(function(p){var R={};p.s.forEach(function(x){var m=x.i?Math.max(1,x.i[1]-x.i[0]):1;add(x.d,x.ok,x.ok?m:(x.k?x.k.length:0));if(p.method!=='forget'){var r=R[x.r]||(R[x.r]=[0,0]);r[0]++;if(x.ok)r[1]++}});for(var k in R)if(R[k][0]===R[k][1])rd++});
+ S.plans.forEach(function(p){var R={};p.s.forEach(function(x){var m=x.i?Math.max(1,x.i[1]-x.i[0]):1;add(x.d,x.ok,x.ok?Math.max(10,3*m)/3:(x.k?x.k.length:0));if(p.method!=='forget'){var r=R[x.r]||(R[x.r]=[0,0]);r[0]++;if(x.ok)r[1]++}});for(var k in R)if(R[k][0]===R[k][1])rd++});
  S.tasks.forEach(function(x){add(x.d,x.ok)});
  var full=0;for(var d in day)if(day[d][0]===day[d][1])full++;
  return{xp:chk*3+full*30+rd*100,chk:chk,full:full,rd:rd}}
