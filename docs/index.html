@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>또봄 플래너</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="또봄"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f5f5f7">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=88c0487d"><link rel="apple-touch-icon" href="icon-180.png?v=88c0487d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=6da089ff"><link rel="apple-touch-icon" href="icon-180.png?v=6da089ff">
 <style>
 /* ---------- 색상 토큰 ---------- */
 :root{
@@ -132,6 +132,9 @@ input[type="checkbox"]:checked{background:var(--ac) url("data:image/svg+xml,%3Cs
 .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .pcard .top b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ck);margin-right:8px}
 .pcard .badge{background:var(--cc);color:var(--tx)}
+.pcard.off{opacity:.62}
+.pcard.off .badge{background:var(--fill);color:var(--sub)}
+.pcard .offnote{font-size:13px;color:var(--sub);margin:4px 0 2px}
 .bar{height:4px;background:var(--fill);border-radius:9px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--tx);opacity:.7}
 details{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
@@ -652,8 +655,9 @@ function renderProg(){window._rt=Date.now();renderHero();
  var h='';S.plans.forEach(function(p,pi){
   var dn=p.s.filter(function(x){return x.ok}).length,t=p.s.length,pc=t?Math.round(dn/t*100):0,k=(p.c||0)%8,id=esc(p.id);
   var sc=parseStudyScope(p.scope),K=skipCount(sc,p.skip),scopeSum=sc.list?(sc.desc.length>1?sc.desc.length+'개 묶음 · 총 '+sc.items.length+'개':esc(sc.items[0])):esc(sc.pre+sc.a+'~'+sc.b+sc.unit)+' · '+sc.items.length+'개';
-  h+='<div class="card pcard" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+planBadge(p)+'</span></div>'
-   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm'+(colPick===p.id?' on':'')+'" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
+  h+='<div class="card pcard'+(p.off?' off':'')+'" style="--cc:var(--c'+k+');--ck:var(--k'+k+')"><div class="top"><b>'+esc(p.name)+'</b><span class="badge">'+(p.off?'잠시 꺼둠':planBadge(p))+'</span></div>'
+   +(p.off?'<div class="offnote">꺼둔 동안은 달력과 일일 계획에 안 나와요. 기록은 그대로 있어요.</div>':'')
+   +'<div class="tools"><button class="sm" data-act="up" data-id="'+id+'"'+(pi===0?' disabled':'')+'>↑</button><button class="sm" data-act="dn" data-id="'+id+'"'+(pi===S.plans.length-1?' disabled':'')+'>↓</button><button class="sm" data-act="edit" data-id="'+id+'">수정</button><button class="sm" data-act="copy" data-id="'+id+'">복사</button><button class="sm'+(p.off?' on':'')+'" data-act="off" data-id="'+id+'">'+(p.off?'다시 켜기':'잠시 끄기')+'</button><button class="sm'+(colPick===p.id?' on':'')+'" data-act="col" data-id="'+id+'">색 변경</button><button class="sm del" data-act="del" data-id="'+id+'">'+(pend===p.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>'
    +(colPick===p.id?'<div class="swr">'+[0,1,2,3,4,5,6,7].map(function(c){return'<button class="sw'+(c===k?' on':'')+'" data-act="setcol" data-id="'+id+'" data-v="'+c+'" style="background:var(--k'+c+')" aria-label="색 '+(c+1)+'"></button>'}).join('')+'</div>':'')
    +'<dl class="pinfo"><dt>범위</dt><dd>'+scopeSum
    +(sc.list&&sc.desc.length>1?'<details class="scd" data-id="'+id+'sc"'+(S.open[p.id+'sc']?' open':'')+'><summary>범위 자세히</summary><div class="chips">'+sc.desc.map(function(d){return'<span>'+esc(d)+'</span>'}).join('')+'</div></details>':'')+'</dd>'
@@ -678,7 +682,7 @@ function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채�
  var st=addD(fmt(first),-((first.getDay()+6)%7)),last=fmt(new Date(y,m,0)),en=addD(last,6-((pd(last).getDay()+6)%7));
  var by={},tot=0,dn=0,per={};
  function put(d,key,col,ok){if(d<st||d>en)return;var a=by[d]||(by[d]={});var o=a[key]||(a[key]={c:col,n:0,k:0});o.n++;if(ok)o.k++;if(d.slice(0,7)===cm){tot++;if(ok)dn++;per[key]=(per[key]||0)+1}}
- S.plans.forEach(function(p){var col='var(--k'+((p.c||0)%8)+')';p.s.forEach(function(x){put(x.d,p.id,col,x.ok)})});
+ S.plans.forEach(function(p){if(p.off)return;var col='var(--k'+((p.c||0)%8)+')';p.s.forEach(function(x){put(x.d,p.id,col,x.ok)})});
  S.tasks.forEach(function(x){put(x.d,'t','var(--sub)',x.ok)});
  var h=['월','화','수','목','금','토','일'].map(function(w){return'<div class="wh">'+w+'</div>'}).join('');
  for(var d=st;d<=en;d=addD(d,1)){
@@ -695,7 +699,7 @@ function renderCal(){ // 월별 학습 계획: 날짜마다 계획 색 점(채�
  $('#clg').innerHTML=lg.join('')||'<span>이 달에는 일정이 없어요.</span>'}
 function renderDaily(){renderCal();
  $('#sel').value=S.sel;var it=[],dn=0;
- S.plans.forEach(function(p){p.s.forEach(function(x,i){if(x.d===S.sel)it.push({k:'p:'+p.id+':'+i,h:dh(p,x),ok:x.ok})})});
+ S.plans.forEach(function(p){if(p.off)return;p.s.forEach(function(x,i){if(x.d===S.sel)it.push({k:'p:'+p.id+':'+i,h:dh(p,x),ok:x.ok})})});
  S.tasks.forEach(function(t){if(t.d===S.sel)it.push({k:'t:'+t.id,h:'<div class="rg">'+esc(t.text)+'</div>',ok:t.ok,x:'<button class="sm" data-act="dt" data-id="'+esc(t.id)+'">삭제</button>'})});
  var h='';it.forEach(function(r){if(r.ok)dn++;h+=row2(r.k,r.h,r.ok,r.x)});
  $('#daily').innerHTML=h||'<div class="meta" style="margin-top:8px">이 날짜에는 할 일이 없어요.</div>';
@@ -712,7 +716,7 @@ function roomXP(){
 function lvStart(L){return L<=5?[0,150,450,950,1750][L-1]:1750+800*(L-5)} // 1~5레벨은 계절 하나씩, 그 뒤로는 만개 유지
 function roomState(){
  var t=today(),h=new Date().getHours(),n=0,k=0,late=0;
- S.plans.forEach(function(p){p.s.forEach(function(x){if(x.d===t){n++;if(x.ok)k++}else if(x.d<t&&!x.ok)late++})});
+ S.plans.forEach(function(p){if(p.off)return;p.s.forEach(function(x){if(x.d===t){n++;if(x.ok)k++}else if(x.d<t&&!x.ok)late++})});
  S.tasks.forEach(function(x){if(x.d===t){n++;if(x.ok)k++}else if(x.d<t&&!x.ok)late++});
  var st=h>=23||h<6?'sleep':n&&k===n?'done':k?'study':late?'sleep':'free';
  return{st:st,n:n,k:k,late:late}}
@@ -805,7 +809,7 @@ function generate(){
  S.plans.push(p);planDone(['계획을 만들었어요. 총 '+p.s.length+'개 일정, '+dday(p.target)+'.'].concat(genNote(p)).concat(t<today()&&n0?['시작일이 지나서 '+n0+'개는 지난 날짜에 들어갔어요. 이미 했다면 체크하고, 아니면 일일 계획에서 \'밀린 일정 가져오기\'를 쓰세요.']:[]).join('\n'))}
 function carry(){
  var t=today();if(S.sel<t)return msg('#dmsg','지난 날짜로는 가져올 수 없어요.\n오늘 이후 날짜를 선택해 주세요.');
- var c=0;S.plans.forEach(function(p){var mv=0;p.s.forEach(function(x){if(x.d<t&&!x.ok){x.d=S.sel;c++;mv++}});if(mv)sortS(p.s)});
+ var c=0;S.plans.forEach(function(p){if(p.off)return;var mv=0;p.s.forEach(function(x){if(x.d<t&&!x.ok){x.d=S.sel;c++;mv++}});if(mv)sortS(p.s)});
  S.tasks.forEach(function(x){if(x.d<t&&!x.ok){x.d=S.sel;c++}});
  msg('#dmsg',c?'밀린 일정 '+c+'개를 가져왔어요.':'밀린 일정이 없어요.')}
 document.addEventListener('click',function(e){
@@ -827,6 +831,7 @@ document.addEventListener('click',function(e){
  else if(a==='ddsave'){S.dd={name:$('#ddn').value.trim(),date:$('#ddd').value};S.ddEdit=false}
  else if(a==='up'||a==='dn'){var j=S.plans.map(function(p){return p.id}).indexOf(id),q=a==='up'?j-1:j+1;if(j>=0&&q>=0&&q<S.plans.length){var tmp=S.plans[j];S.plans[j]=S.plans[q];S.plans[q]=tmp}}
  else if(a==='col'){colPick=colPick===id?'':id}
+ else if(a==='off'){S.plans.forEach(function(p){if(p.id===id){if(p.off)delete p.off;else p.off=1}})}
  else if(a==='setcol'){S.plans.forEach(function(p){if(p.id===id)p.c=+v});colPick=''}
  else if(a==='dprev'){S.sel=addD(S.sel,-1);S.cm=''}
  else if(a==='dnext'){S.sel=addD(S.sel,1);S.cm=''}
@@ -865,10 +870,10 @@ function refresh(){syncStart();renderForm();renderProg();renderDaily();renderRoo
 // 메뉴가 위에 붙으면 그 위쪽(상태바까지)을 배경으로 덮어서 글자가 비치지 않게
 (function(){var t=document.querySelector('.tabs'),f=function(){var top=parseFloat(getComputedStyle(t).top)||0;t.classList.toggle('stuck',t.getBoundingClientRect().top<=top+1&&scrollY>0)};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()})();
 window.addEventListener('focus',refresh);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(today()!==bootDay){bootDay=today();S.sel=today();S.cm='';$('#dmsg').classList.add('hide')}refresh()});
 load();S.ddEdit=false;S.dd=S.dd||{name:'',date:''};if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){} // 예전 백업 링크(#d=...) 흔적 제거
-S.sel=S.sel||today();syncFields();syncStart();$('#np').open=S.open.newplan===undefined?!S.plans.length:S.open.newplan;render();
+S.sel=today();S.cm='';var bootDay=today();syncFields();syncStart();$('#np').open=S.open.newplan===undefined?!S.plans.length:S.open.newplan;render();
 try{if(sessionStorage.getItem('ttobomBk')){sessionStorage.removeItem('ttobomBk');S.tab='plan';render();setTimeout(function(){$('#bkM').scrollIntoView({block:'center'})},100);msg('#bkM','백업을 불러왔어요.\n계획 '+S.plans.length+'개가 돌아왔어요.')}}catch(e){}
 try{var cv=document.createElement('canvas');cv.width=cv.height=180;var cg=cv.getContext('2d');cg.fillStyle='#5b9bf0';cg.fillRect(0,0,180,180);cg.fillStyle='#fff';cg.beginPath();cg.arc(90,90,56,0,6.2832);cg.fill();cg.strokeStyle='#5b9bf0';cg.lineWidth=14;cg.lineCap='round';cg.lineJoin='round';cg.beginPath();cg.moveTo(64,92);cg.lineTo(82,110);cg.lineTo(118,70);cg.stroke();var lk=document.createElement('link');lk.rel='apple-touch-icon';lk.href=cv.toDataURL('image/png');document.head.appendChild(lk)}catch(e){}
 </script>
